@@ -33,12 +33,10 @@ export const ListPostForm = () => {
       setPostCount(listPost.data.count || 0);
     }
   };
-  useEffect(() => {
-    getPost();
-  }, [hasChange]);
+  
   useEffect(() => {
     getPost(10, page);
-  }, [page]);
+  }, [hasChange], [page]);
 
   const firstPage = () => {
     navigate('/listpost/0');

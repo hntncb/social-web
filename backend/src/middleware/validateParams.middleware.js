@@ -86,7 +86,7 @@ const validateQueryIntegers = (fields) => {
       }
 
       const parsedValue = Number(rawValue);
-      const minValue = name === 'offset' ? 0 : 1;
+      const minValue = ['offset', 'post_id'].includes(name) ? 0 : 1;
 
       if (!Number.isInteger(parsedValue) || parsedValue < minValue) {
         return res.status(400).json({

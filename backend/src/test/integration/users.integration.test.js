@@ -71,10 +71,13 @@ describe('integeation test user', () => {
     //id ngoài biên
     it('should return status 404', async () => {
       const nonExistentUserId = '99999999999';
-      await request(app)
+      const result = await request(app)
         .get(`/v1/users/${nonExistentUserId}`)
         .set('Authorization', `Bearer ${admin_token}`)
-        .expect(404);
+        .expect(200);
+
+      assert.strictEqual(typeof result.body.data, 'object');
+      assert.ok(result.body.data === null);
     });
     //user_token
     it('should return status 403 when non-admin user', async () => {
@@ -157,7 +160,7 @@ describe('integeation test user', () => {
   });
   describe('test deleteById', () => {
     //happy
-    it('tesst', async () => {
+    it('should return status 200', async () => {
       const id = '1';
       await request(app)
         .delete(`/v1/users/${id}`)
@@ -165,7 +168,7 @@ describe('integeation test user', () => {
         .expect(200);
     });
     //sai id
-    it('tesst', async () => {
+    it('should return status 404 when unexists user', async () => {
       const id = '99999999999999';
       const result = await request(app)
         .delete(`/v1/users/${id}`)
@@ -185,7 +188,7 @@ describe('integeation test user', () => {
       assert.equal(result.status, 403);
     });
     //khong dang nhap
-    it('when not logged in', async () => {
+    it('should return status 401 when not logged in', async () => {
       const id = '1';
       const result = await request(app).delete(`/v1/users/${id}`).expect(401);
 

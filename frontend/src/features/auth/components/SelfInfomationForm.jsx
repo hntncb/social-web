@@ -21,15 +21,11 @@ export const SelfInfomationForm = () => {
     setInfomation(response.data.data);
   };
 
-  try {
-    const decoded = jwtDecode(token);
-    const id = decoded.sub;
-    useEffect(() => {
-      getInformation(id);
-    }, [id]);
-  } catch (error) {
-    console.log(error);
-  }
+  const decoded = jwtDecode(token);
+  const id = decoded.sub;
+  useEffect(() => {
+    getInformation(id);
+  }, [id]);
 
   const updateInfomation = async (e) => {
     e.preventDefault();
