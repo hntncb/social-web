@@ -1,7 +1,7 @@
 import api from '@/shared/services/api';
 
-export const getPost = async ({ limit, offset }) => {
-  const list = await api.get(`/v1/posts/pages?limit=${limit}&offset=${offset}`);
+export const getPost = async (page) => {
+  const list = await api.get(`/v1/posts/page/${page}`);
   return list;
 };
 

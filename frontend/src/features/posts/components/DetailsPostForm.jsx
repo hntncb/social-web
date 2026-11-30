@@ -15,10 +15,10 @@ export const DetailsPostForm = () => {
 
   const currentUserId = localStorage.getItem('current_id');
 
-  const { PostId } = useParams();
+  const { postId } = useParams();
 
   const getPostContent = async () => {
-    const response = await handleGetPostContent(PostId);
+    const response = await handleGetPostContent(postId);
     if (response) {
       setPostContent(response.data);
     }
@@ -26,12 +26,11 @@ export const DetailsPostForm = () => {
 
   useEffect(() => {
     getPostContent();
-  }, [PostId]);
-
+  }, [postId]);
   const editContent = async (e) => {
     e.preventDefault();
 
-    const id = postContent.posts.id;
+    const id = postContent.id;
     const formPost = e.target;
     const title = formPost.elements.title.value;
     const content = formPost.elements.content.value;
@@ -64,8 +63,10 @@ export const DetailsPostForm = () => {
         return;
       }
     }
+
     const response = await handleEditPostContent({ id, updateData });
     if (response) {
+      toast.success('sửa thành công');
       e.target.reset();
       await getPostContent();
     }
@@ -74,27 +75,27 @@ export const DetailsPostForm = () => {
   return (
     <div>
       <ToastContainer position="top-right" autoClose={3000} />
-      <main className="flex min-h-screen flex-col items-center bg-indigo-200">
+      <main className="grid min-h-screen items-center justify-center bg-indigo-200">
         <div className="flex w-fit flex-col items-center gap-4 px-20 py-5">
           Nội dung bài viết
-          {postContent && currentUserId === String(postContent.author.id) && (
+          {postContent && currentUserId === String(postContent.authorId) && (
             <Button type="button" onClick={() => setOpen(!isOpen)} className="h-5 w-30">
               Sửa bài viết
             </Button>
           )}
           {postContent && (
             <article className="flex flex-col gap-4 border bg-amber-100 p-5">
-              <b className="text-3xl">{postContent.posts.title}</b>
-              <p>Người đăng: {postContent.author.username}</p>
-              {postContent.posts.edited_at && (
-                <p className="text-sm">Chỉnh sửa lúc: {postContent.posts.edited_at}</p>
+              <b className="text-3xl">{postContent.title}</b>
+              <p>Người đăng: {postContent.username}</p>
+              {postContent.edited_at && (
+                <p className="text-sm">Chỉnh sửa lúc: {postContent.edited_at}</p>
               )}
-              <p className="border p-2 whitespace-pre-wrap">{postContent.posts.content}</p>
+              <p className="border p-2 whitespace-pre-wrap">{postContent.content}</p>
 
               {isOpen && (
-                <Form className="border" onSubmit={editContent}>
+                <Form className="flex flex-col gap-2 border p-2" onSubmit={editContent}>
                   <input type="text" name="title" placeholder="Tiêu đề" />
-                  <textarea type="text" rows="1" name="content" placeholder="Nội dung" />
+                  <textarea type="text" rows="4" name="content" placeholder="Nội dung" />
                   <input type="text" name="url" placeholder="Link ảnh" />
                   <Button className="self-start px-4 py-2" type="submit">
                     Sửa
@@ -102,8 +103,8 @@ export const DetailsPostForm = () => {
                 </Form>
               )}
 
-              {postContent.posts.url && (
-                <img className="h-auto w-auto border p-5" src={postContent.posts.url} />
+              {postContent.url && (
+                <img className="h-auto w-auto border p-5" src={postContent.url} />
               )}
             </article>
           )}

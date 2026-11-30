@@ -6,7 +6,10 @@ export const getPostComment = async (id) => {
 };
 
 export const createPostComment = async (params) => {
-  const response = await api.post(`/v1/comments`, params);
+  const response = await api.post(`/v1/comments/${params.postId}`, {
+    content: params.content.content,
+    parentId: params.content.parentId,
+  });
   return response;
 };
 

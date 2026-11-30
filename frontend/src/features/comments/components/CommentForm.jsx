@@ -15,14 +15,16 @@ export const CommentForm = () => {
   };
 
   const getComment = async () => {
-    const response = await handleGetPostComment(PostId);
-    setComment(response);
-    const reply = response.reduce((acc, item) => {
-      if (item?.parent_id) {
-        if (!acc[item.parent_id]) {
-          acc[item.parent_id] = [];
+    const response = await handleGetPostComment(postId);
+
+    setComment(response.data);
+
+    const reply = response.data.reduce((acc, item) => {
+      if (item?.parentId) {
+        if (!acc[item.parentId]) {
+          acc[item.parentId] = [];
         }
-        acc[item.parent_id].push(item);
+        acc[item.parentId].push(item);
       }
 
       return acc;
@@ -40,18 +42,18 @@ export const CommentForm = () => {
     );
   };
 
-  const { PostId } = useParams();
+  const { postId } = useParams();
 
   useEffect(() => {
     getComment();
-  }, [PostId, onNewItem]);
+  }, [postId, onNewItem]);
 
   return (
     <main>
       <div className="flex w-full flex-col items-center gap-3">
         <CreateCommentForm hasNewItem={hasNewItem} />
         {comment
-          .filter((item) => item.parent_id === null)
+          .filter((item) => item.parentId === null)
           .map((item, index) => (
             <article
               key={item.id || index}

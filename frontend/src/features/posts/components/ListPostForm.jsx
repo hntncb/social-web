@@ -20,26 +20,25 @@ export const ListPostForm = () => {
     setHasChange((prev) => !prev);
   };
 
-  const getPost = async (limit = 10, page = 0) => {
-    const offset = 10 * page;
-    const params = {
-      limit,
-      offset,
-    };
-    const listPost = await handleGetPost(params);
+  const getPost = async (page = 1) => {
+    const listPost = await handleGetPost(page);
 
     if (listPost) {
       setPosts(listPost.data.posts);
       setPostCount(listPost.data.count || 0);
     }
   };
-  
-  useEffect(() => {
-    getPost(10, page);
-  }, [hasChange], [page]);
+
+  useEffect(
+    () => {
+      getPost(1, page);
+    },
+    [hasChange],
+    [page],
+  );
 
   const firstPage = () => {
-    navigate('/listpost/0');
+    navigate('/listpost/1');
   };
   const previousPage = () => {
     navigate(`/listpost/${page - 1}`);

@@ -1,6 +1,6 @@
 import { Button } from '@/shared/components/Button';
 import { useState } from 'react';
-import { useParams } from 'react-router-dom';
+import { data, useParams } from 'react-router-dom';
 import { useCreatePostComment } from '../hooks/useCreatePostComment';
 import { useEditPostComment } from '../hooks/useEditPostComment';
 import { toast, ToastContainer } from 'react-toastify';
@@ -10,19 +10,21 @@ export const CommentItem = ({ item, hasNewItem }) => {
   const { handleCreatePostComment, loading } = useCreatePostComment();
   const { handleEditPostComment } = useEditPostComment();
 
-  const { PostId } = useParams();
+  const { postId } = useParams();
 
   const Reply = async (e, id) => {
     e.preventDefault();
-    const parent_id = id;
+    const parentId = id;
     const form = e.currentTarget;
     const content = form.elements.namedItem('reply').value;
-    const post_id = PostId;
     if (content.trim() === '') {
       toast.warning('Hãy nhập nội dung');
       return;
     }
-    const response = await handleCreatePostComment({ post_id, parent_id, content });
+    const response = await handleCreatePostComment({
+      postId,
+      content: { parentId, content },
+    });
     if (response.status === 201) {
       toast.success('Đã phản hồi');
       hasNewItem();
@@ -62,7 +64,7 @@ export const CommentItem = ({ item, hasNewItem }) => {
         <Button className="bg-auto" onClick={() => setOnShow('reply')}>
           Phản hồi
         </Button>
-        {localStorage.getItem('current_id') === item.user_id && (
+        {localStorage.getItem('current_id') === item.userId && (
           <Button className="bg-auto" onClick={() => setOnShow('edit')}>
             Sửa
           </Button>
@@ -82,7 +84,7 @@ export const CommentItem = ({ item, hasNewItem }) => {
           }}
         >
           <textarea
-            className="bg-amber-50"
+            className="field-sizing-content min-w-64 resize-none bg-amber-50"
             rows="1"
             type="text"
             name={onShow}
