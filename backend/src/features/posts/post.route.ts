@@ -1,35 +1,36 @@
 import { Router } from 'express';
-import * as postController from './post.controller.js';
+import {
+  findWithOffset,
+  findWithCursor,
+  findById,
+  addPost,
+  updatePostById,
+  removePost,
+} from './post.controller.js';
 import { authorizePostOwner, authorizePostOwnerOrAdmin } from './post.authorization.js';
-import { authenticate } from '../../middleware/auth.middleware.js';
-import validateParams from '../../middleware/validateParams.middleware.js';
+import { authenticate } from '../../middlewares/auth.middleware.js';
+import { validateBody, validateParams, validateQuery } from './post.validate.js';
+import { bodySchema, cursorQuerySchema, idParamsSchema, pageParamsSchema } from './post.schema.js';
 
 const route = Router();
 /**
  * @openapi
- * /v1/posts/pages:
+ * /v1/posts/page/{page}:
  *   get:
  *     tags:
  *       - Posts
  *     summary: Lấy danh sách bài viết theo trang
  *     parameters:
- *       - in: query
- *         name: limit
- *         schema:
- *           type: integer
- *           default: 10
- *         description: số bài viết trong 1 trang
- *
- *       - in: query
- *         name: offset
- *         schema:
- *           type: integer
- *           default: 0
+ *      - in: path
+ *        required: true
+ *        name: page
+ *        default: 1
+ *        description: số thứ tự trang, mặc định 10 bài 1 trang
  *     responses:
  *       200:
  *         description: thành công
  */
-route.get('/pages', validateParams.validateOffsetParams, postController.getPostsWithOffset);
+route.get('/page/:page', validateParams(pageParamsSchema), findWithOffset);
 /**
  * @openapi
  * /v1/posts:
@@ -40,18 +41,14 @@ route.get('/pages', validateParams.validateOffsetParams, postController.getPosts
  *
  *    parameters:
  *      - in: query
- *        name: post_id
+ *        name: postId
  *        schema:
  *          type: integer
- *      - in: query
- *        name: limit
- *        schema:
- *          type: integer  
  *    responses:
  *      200:
  *        description: thành công
  */
-route.get('/', validateParams.validateCursorParams, postController.getPostWithCursor);
+route.get('/', validateQuery(cursorQuerySchema), findWithCursor);
 /**
  * @openapi
  * /v1/posts/{id}:
@@ -68,7 +65,7 @@ route.get('/', validateParams.validateCursorParams, postController.getPostWithCu
  *      200:
  *        description: thành công
  */
-route.get('/:id', validateParams.validationId, postController.getPostById);
+route.get('/:id', validateParams(idParamsSchema), findById);
 /**
  * @openapi
  * /v1/posts:
@@ -95,7 +92,7 @@ route.get('/:id', validateParams.validationId, postController.getPostById);
  *        description: thành công
  */
 
-route.post('/', authenticate, validateParams.validateCreatePost, postController.createPost);
+route.post('/', authenticate, validateBody(bodySchema), addPost);
 
 /**
  * @openapi
@@ -128,10 +125,11 @@ route.post('/', authenticate, validateParams.validateCreatePost, postController.
 
 route.patch(
   '/:id',
+  validateParams(idParamsSchema),
+  validateBody(bodySchema),
   authenticate,
   authorizePostOwner,
-  validateParams.validateUpdatePost,
-  postController.patchPostById,
+  updatePostById,
 );
 
 /**
@@ -153,10 +151,10 @@ route.patch(
 
 route.delete(
   '/:id',
+  validateParams(idParamsSchema),
   authenticate,
   authorizePostOwnerOrAdmin,
-  validateParams.validationId,
-  postController.deletePostById,
+  removePost,
 );
 
 export default route;

@@ -1,27 +1,17 @@
 import { Router } from 'express';
+import { authorizeCommentOwner, authorizeCommentOwnerOrAdmin } from './comment.authorization.js';
+import { authenticate } from '../../middlewares/auth.middleware.js';
 import {
-  authorizeCommentOwner,
-  authorizeCommentOwnerOrAdmin,
-} from '../comment/comment.authorization.js';
-import { authenticate } from '../../middleware/auth.middleware.js';
-import validateParams from '../../middleware/validateParams.middleware.js';
-import commentController from './comment.controller.js';
+  viewAll,
+  findPost,
+  findReply,
+  addComment,
+  update,
+  removeComment,
+} from './comment.controller.js';
+import { validateBody, validateParamId } from './comment.validate.js';
 
 const route = Router();
-
-// Middleware phụ trợ kiểm tra tham số dạng số nguyên dương theo tên param
-const validateParamId = (paramName) => (req, res, next) => {
-  const rawValue = req.params[paramName];
-  const parsedValue = Number(rawValue);
-  if (!rawValue || isNaN(parsedValue) || parsedValue < 0 || !Number.isInteger(parsedValue)) {
-    return res.status(400).json({
-      success: false,
-      message: `${paramName} khong hop le hoac bi thieu`,
-    });
-  }
-  req.params[paramName] = parsedValue;
-  next();
-};
 
 /**
  * @openapi
@@ -34,72 +24,85 @@ const validateParamId = (paramName) => (req, res, next) => {
  *       200:
  *         description: Thành công
  */
-route.get('/', commentController.getAll);
+route.get('/', viewAll);
 
 /**
  * @openapi
- * /v1/comments/post/{post_id}:
+ * /v1/comments/post/{postId}:
  *   get:
  *     tags:
  *       - Comments
  *     summary: Lấy danh sách bình luận theo bài viết
  *     parameters:
  *       - in: path
- *         name: post_id
+ *         name: postId
  *         required: true
+ *         description: ID của bài viết cần lấy bình luận
  *         schema:
  *           type: integer
+ *           default: 1
  *     responses:
  *       200:
  *         description: Thành công
  */
-route.get('/post/:post_id', validateParamId('post_id'), commentController.getByPostId);
+route.get('/post/:postId', validateParamId, findPost);
 
 /**
  * @openapi
- * /v1/comments/reply/{parent_id}:
+ * /v1/comments/reply/{parentId}:
  *   get:
  *     tags:
  *       - Comments
- *     summary: Lấy danh sách bình luận trả lời (reply) theo parent_id
+ *     summary: Lấy danh sách bình luận trả lời (reply) theo bình luận cha (parentId)
  *     parameters:
  *       - in: path
- *         name: parent_id
+ *         name: parentId
+ *         description: ID của bình luận cha
  *         required: true
  *         schema:
  *           type: integer
+ *           default: 0
  *     responses:
  *       200:
  *         description: Thành công
  */
-route.get('/reply/:parent_id', validateParamId('parent_id'), commentController.getReply);
+route.get('/reply/:parentId', validateParamId, findReply);
 
 /**
  * @openapi
- * /v1/comments:
+ * /v1/comments/{id}:
  *   post:
  *     tags:
  *       - Comments
  *     summary: Tạo bình luận mới
  *     security:
  *       - bearerAuth: []
+ *     parameters:
+ *       - in: path
+ *         name: id
+ *         description: ID của bài viết
+ *         required: true
+ *         schema:
+ *           type: integer
+ *           default: 0
  *     requestBody:
  *       content:
  *         application/json:
  *           schema:
  *             type: object
  *             properties:
- *               post_id:
+ *               postId:
  *                 type: integer
- *               parent_id:
+ *               parentId:
  *                 type: integer
  *               content:
  *                 type: string
+ *                 default: 'write a comment here'
  *     responses:
  *       201:
  *         description: Thành công
  */
-route.post('/', authenticate, commentController.create);
+route.post('/:postId', validateParamId, authenticate, validateBody, addComment);
 
 /**
  * @openapi
@@ -113,6 +116,7 @@ route.post('/', authenticate, commentController.create);
  *     parameters:
  *       - in: path
  *         name: id
+ *         description: id bình luận cần sửa
  *         required: true
  *         schema:
  *           type: integer
@@ -124,17 +128,12 @@ route.post('/', authenticate, commentController.create);
  *             properties:
  *               content:
  *                 type: string
+ *                 default: 'edit content here'
  *     responses:
  *       200:
  *         description: Thành công
  */
-route.patch(
-  '/:id',
-  authenticate,
-  authorizeCommentOwner,
-  validateParams.validationId,
-  commentController.update,
-);
+route.patch('/:id', authenticate, validateParamId, validateBody, authorizeCommentOwner, update);
 
 /**
  * @openapi
@@ -155,12 +154,6 @@ route.patch(
  *       204:
  *         description: Thành công
  */
-route.delete(
-  '/:id',
-  authenticate,
-  authorizeCommentOwnerOrAdmin,
-  validateParams.validationId,
-  commentController.deleteById,
-);
+route.delete('/:id', validateParamId, authenticate, authorizeCommentOwnerOrAdmin, removeComment);
 
 export default route;

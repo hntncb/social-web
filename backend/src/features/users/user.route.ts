@@ -1,10 +1,10 @@
 import { Router } from 'express';
-import * as userController from './user.controller.js';
-import { authenticate } from '../../middleware/auth.middleware.js';
+import { findAll, findById, updateById, deleteById, changePassword } from './user.controller.js';
+import { authenticate } from '../../middlewares/auth.middleware.js';
 import {
   authorizeOwnerOrAdmin,
   authorizeRoles,
-} from '../../middleware/authorization.middleware.js';
+} from '../../middlewares/authorization.middleware.js';
 
 const router = Router();
 
@@ -22,7 +22,7 @@ const router = Router();
  *         description: thành công
  */
 
-router.get('/', authenticate, authorizeRoles('admin'), userController.getAll);
+router.get('/', authenticate, authorizeRoles('admin'), findAll);
 /**
  * @openapi
  * /v1/users/{id}:
@@ -39,7 +39,7 @@ router.get('/', authenticate, authorizeRoles('admin'), userController.getAll);
  *       200:
  *         description: thành công
  */
-router.get('/:id', authenticate, authorizeRoles('admin'), userController.getById);
+router.get('/:id', authenticate, authorizeOwnerOrAdmin, findById);
 /**
  * @openapi
  * /v1/users/{id}:
@@ -65,6 +65,34 @@ router.get('/:id', authenticate, authorizeRoles('admin'), userController.getById
  *                 type: string
  *               username:
  *                 type: string
+ *     responses:
+ *       200:
+ *         description: thành công
+ *       401:
+ *         description: tai khoan hoac mat khau khong dung
+ */
+router.patch('/:id', authenticate, authorizeOwnerOrAdmin, updateById);
+/**
+ * @openapi
+ * /v1/users/{id}:
+ *   patch:
+ *     tags:
+ *       - Users
+ *     summary: '[Admin/Owner] Đổi password'
+ *     security:
+ *       - bearerAuth: []
+ *     parameters:
+ *       - in: path
+ *         name: id
+ *         required: true
+ *         schema:
+ *           type: integer
+ *     requestBody:
+ *       content:
+ *         application/json:
+ *           schema:
+ *             type: object
+ *             properties:
  *               password:
  *                 type: string
  *     responses:
@@ -73,7 +101,7 @@ router.get('/:id', authenticate, authorizeRoles('admin'), userController.getById
  *       401:
  *         description: tai khoan hoac mat khau khong dung
  */
-router.patch('/:id', authenticate, authorizeOwnerOrAdmin, userController.patchById);
+router.patch('/password/:id', authenticate, authorizeOwnerOrAdmin, changePassword);
 /**
  * @openapi
  * /v1/users/{id}:
@@ -90,6 +118,6 @@ router.patch('/:id', authenticate, authorizeOwnerOrAdmin, userController.patchBy
  *       200:
  *         description: thành công
  */
-router.delete('/:id', authenticate, authorizeRoles('admin'), userController.deleteById);
+router.delete('/:id', authenticate, authorizeRoles('admin'), deleteById);
 
 export default router;

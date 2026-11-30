@@ -1,14 +1,15 @@
-import commentRepository from './comment.repository.js';
+import { NextFunction, Request, Response } from 'express';
+import { findById } from './comment.repository.js';
 
-const check = (allowAdmin) => async (req, res, next) => {
+const check = (allowAdmin: boolean) => async (req: Request, res: Response, next: NextFunction) => {
   try {
-    const id = Number(req.params.id);
-    const comment = Number.isInteger(id) ? await commentRepository.findById(id) : null;
+    const id = String(req.params.id);
+    const comment = id ? await findById(id) : null;
     if (!comment) {
       return res.status(404).json({ success: false, message: 'binh luan khong ton tai' });
     }
-    const isOwner = Number(comment.user_id) === req.user.id;
-    const isAdmin = allowAdmin && req.user.role === 'admin';
+    const isOwner = comment.userId === req.user?.id;
+    const isAdmin = allowAdmin && req.user?.role === 'admin';
     if (!isOwner && !isAdmin) {
       return res
         .status(403)

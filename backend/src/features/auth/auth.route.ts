@@ -1,7 +1,6 @@
 import { Router } from 'express';
-import * as authController from './auth.controller.js';
-import { validateUser } from './auth.validation.js';
-import validateParams from '../../middleware/validateParams.middleware.js';
+import { login, register } from './auth.controller.js';
+import { validateLogin, validateRegister } from './auth.validation.js';
 const router = Router();
 
 /**
@@ -23,10 +22,10 @@ const router = Router();
  *             properties:
  *               username:
  *                 type: string
- *                 example: admin
+ *                 example: exampleuser
  *               password:
  *                 type: string
- *                 example: 1
+ *                 example: examplepassword1
  *
  *    responses:
  *      200:
@@ -34,13 +33,7 @@ const router = Router();
  *
  */
 
-router.post(
-  '/login',
-  validateUser,
-  validateParams.validationUsername,
-  validateParams.validationPassword,
-  authController.login,
-);
+router.post('/login', validateLogin, login);
 /**
  * @openapi
  * /v1/auth/register:
@@ -59,18 +52,12 @@ router.post(
  *              username:
  *                example: exampleuser
  *              password:
- *                example: examplepassword
+ *                example: examplepassword1
  *    responses:
  *      201:
  *        description: thành công
  */
 
-router.post(
-  '/register',
-  validateUser,
-  validateParams.validationUsername,
-  validateParams.validationPassword,
-  authController.create,
-);
+router.post('/register', validateRegister, register);
 
 export default router;
