@@ -4,13 +4,15 @@
   "description": "",
   "main": "index.js",
   "scripts": {
-    "dev": "node src/server.js",
-    "test:unit": "node --test src/test/unit/*.test.js",
-    "test:unit:watch": "node --test --watch src/test/unit/*.test.js",
-    "test:integration": "docker compose run --rm api-test",
-    "test:integration:internal": "npx dbmate up && node --test --test-concurrency=1 \"src/test/integration/*.test.js\" --test-concurrency=1",
-    "test:integration:debug": "docker compose run --rm -p 9229:9229 api-test node --inspect-brk=0.0.0.0:9229 --test",
+    "dev": "node dist/server.js",
+    "build": "tsc",
+    "start": "node dist/server.js",
+    "test:unit": "npm run build && node --test --experimental-test-coverage --test-coverage-exclude='**/logger.js' --experimental-test-module-mocks dist/test/unit/*.test.js",
+    "test:unit:watch": "npm run build && node --inspect-brk=127.0.0.1:9229 --test --watch --experimental-test-coverage --test-coverage-exclude='**/logger.js' --experimental-test-module-mocks dist/test/unit/*.test.js",
+    "test:integration": "npm run build && docker compose up --build --abort-on-container-exit --exit-code-from api-test api-test db-test",
+    "test:integration:debug": "npm run build && docker compose up --abort-on-container-exit --exit-code-from api-test api-test db-test",
     "test": "npm run test:unit && npm run test:integration",
+    "test:coverage": "npm run test:unit && npm run test:integration:internal",
     "db:new": "npx dbmate new",
     "db:up": "npx dbmate up",
     "db:down": "npx dbmate down",
@@ -22,10 +24,22 @@
   "license": "ISC",
   "type": "module",
   "devDependencies": {
+    "@types/bcrypt": "^6.0.0",
+    "@types/cors": "^2.8.19",
+    "@types/express": "^5.0.6",
+    "@types/jsonwebtoken": "^9.0.10",
+    "@types/node": "^26.6.6",
+    "@types/pg": "^8.23.1",
+    "@types/supertest": "^7.2.1",
+    "@types/swagger-jsdoc": "^6.0.4",
+    "@types/swagger-ui-express": "^4.1.8",
     "dbmate": "^2.35.0",
     "husky": "^9.1.7",
     "lint-staged": "^17.5.1",
-    "supertest": "^7.2.2"
+    "pino-pretty": "^13.2.0",
+    "supertest": "^7.2.2",
+    "tsx": "^4.23.15",
+    "typescript": "^7.0.2"
   },
   "dependencies": {
     "bcrypt": "^6.0.0",
@@ -34,8 +48,15 @@
     "express": "^5.2.1",
     "jsonwebtoken": "^9.0.3",
     "pg": "^8.23.0",
+    "pino": "^10.4.0",
+    "pino-http": "^11.0.0",
     "redis": "^6.2.1",
     "swagger-jsdoc": "^6.2.8",
-    "swagger-ui-express": "^5.0.1"
+    "swagger-ui-express": "^5.0.1",
+    "zod": "^4.6.7"
+  },
+  "allowScripts": {
+    "bcrypt@6.0.0": true,
+    "esbuild@0.28.2": true
   }
 }
