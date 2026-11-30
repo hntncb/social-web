@@ -68,11 +68,11 @@ Bạn cũng có thể tự đăng ký một tài khoản thường ngay trên tr
 Backend tổ chức theo từng tính năng (feature-based), mỗi tính năng tách thành các lớp:
 
 ```
-route  ->  middleware (xác thực, phân quyền, validate)  ->  controller  ->  service  ->  repository  ->  PostgreSQL
+route  ->  middlewares (xác thực, phân quyền, validate)  ->  controller  ->  service  ->  repository  ->  PostgreSQL
 ```
 
 - `route`: khai báo endpoint và tài liệu Swagger ngay trên route.
-- `middleware`: `authenticate` (JWT), `authorization` (owner/admin/role), `validateParams`, xử lý lỗi và 404 tập trung.
+- `middlewares`: `authenticate` (JWT), `authorization` (owner/admin/role), `validateParams`, xử lý lỗi và 404 tập trung.
 - `service`: chứa nghiệp vụ, ném lỗi kèm `statusCode`.
 - `repository`: chỉ làm việc với SQL (truy vấn có tham số hoá, chống SQL injection).
 - `database/transaction.js`: hàm tiện ích bọc `BEGIN/COMMIT/ROLLBACK` dùng cho các thao tác nhiều bước (ví dụ cập nhật bài viết kèm link).
@@ -196,7 +196,7 @@ npm run test:unit
 docker compose --profile test run --rm api-test npm run test:integration:internal
 ```
 
-- Unit test kiểm tra service và middleware bằng cách mock repository/JWT/bcrypt.
+- Unit test kiểm tra service và middlewares bằng cách mock repository/JWT/bcrypt.
 - Integration test gọi API thật qua Supertest trên một database test tạm thời (lưu trên `tmpfs`), phủ các luồng xác thực, bài viết, bình luận, người dùng và các mã lỗi 400/401/403/404/409.
 
 ## CI/CD và chất lượng mã
