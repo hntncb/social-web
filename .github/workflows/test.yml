@@ -38,7 +38,7 @@ jobs:
           POSTGRES_DB: test_db
           JWT_SECRET: test_jwt_secret_for_ci_only
           JWT_EXPIRES_IN: 1h
-        run: docker compose --profile test run --rm api-test npm run test:integration
+        run: npm run test:integration
 
       - name: Debug Docker
         if: failure()
