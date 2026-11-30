@@ -1,9 +1,14 @@
 import { after, beforeEach, describe, it } from 'node:test';
-import app from '../../app.js';
+import assert from 'node:assert/strict';
 import request from 'supertest';
-import assert from 'node:assert';
+import app from '../../app.js';
 import pool from '../../database/pool.js';
-//import redisClient from "../../database/redis.js";
+import { AuthResult } from '../../features/auth/auth.types.js';
+
+interface ApiResponse<T> {
+  data: T;
+  message?: string;
+}
 
 describe('test auth integration', () => {
   beforeEach(async () => {
@@ -13,13 +18,10 @@ describe('test auth integration', () => {
             RESTART IDENTITY CASCADE;
         `,
     );
-    //xoá dữ liệu redis
-    //await redisClient.flushAll();
   });
 
   after(async () => {
     await pool.end();
-    //await redisClient.quit();
   });
 
   describe('test register', () => {
@@ -74,7 +76,9 @@ describe('test auth integration', () => {
         .send({ username: 'test_user', password: 'test_password1' });
 
       assert.equal(result.status, 200);
-      assert.ok(result.body.data.accessToken);
+
+      const body = result.body as ApiResponse<AuthResult>;
+      assert.ok(body.data.accessToken);
     });
     //trường hợp username/password rỗng
     it('should return code 400 when username/password empty', async () => {

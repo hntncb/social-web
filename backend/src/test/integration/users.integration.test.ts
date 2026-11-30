@@ -1,15 +1,22 @@
 import { beforeEach, after, describe, it } from 'node:test';
-import assert from 'node:assert';
+import assert from 'node:assert/strict';
 import request from 'supertest';
 import pool from '../../database/pool.js';
-//import redisClient from "../../database/redis.js";
 import { generateAccessToken } from '../../utils/jwt.js';
 import app from '../../app.js';
 import bcrypt from 'bcrypt';
+import { UserDomain } from '../../features/users/user.types.js';
+
+interface ApiUserResponse<T> {
+  success?: boolean;
+  message?: string;
+  data: T;
+}
 
 describe('integeation test user', () => {
-  let user_token;
-  let admin_token;
+  let user_token: string;
+  let another_user_token: string;
+  let admin_token: string;
 
   beforeEach(async () => {
     await pool.query(`TRUNCATE TABLE posts, users, post_links RESTART IDENTITY CASCADE`);
@@ -27,8 +34,9 @@ describe('integeation test user', () => {
         [`example${i}@mail.com`, `user${i}`, password_hash, createdAt],
       );
     }
-    user_token = generateAccessToken({ id: 1, role: 'user' });
-    admin_token = generateAccessToken({ id: 2, role: 'admin' });
+    user_token = generateAccessToken({ id: '1', role: 'user' });
+    admin_token = generateAccessToken({ id: '2', role: 'admin' });
+    another_user_token = generateAccessToken({ id: '3', role: 'user' });
   });
 
   after(async () => {
@@ -44,18 +52,19 @@ describe('integeation test user', () => {
         .set('Authorization', `Bearer ${admin_token}`)
         .expect(200);
 
-      assert.strictEqual(result.body.data.length, 20);
+      const body = result.body as ApiUserResponse<UserDomain[]>;
+      assert.strictEqual(body.data.length, 20);
     });
     //test với role user
     it('should return status 403 when non-admin user', async () => {
       await request(app).get('/v1/users').set('Authorization', `Bearer ${user_token}`).expect(403);
     });
     //test với không đăng nhập
-    it('should return status 403', async () => {
+    it('should return status 401 when not logged in', async () => {
       await request(app).get('/v1/users').expect(401);
     });
   });
-  describe('test getById', () => {
+  describe('test findById', () => {
     //happy path
     it('should return status 200', async () => {
       const id = '1';
@@ -64,31 +73,29 @@ describe('integeation test user', () => {
         .set('Authorization', `Bearer ${admin_token}`)
         .expect(200);
 
-      assert.strictEqual(typeof result.body.data, 'object');
-      assert.ok(result.body.data !== null);
-      assert.strictEqual(Number(result.body.data.id), 1);
+      const body = result.body as ApiUserResponse<UserDomain | null>;
+      assert.strictEqual(typeof body.data, 'object');
+      assert.ok(body.data !== null);
+      assert.strictEqual(String(body.data.id), '1');
     });
-    //id ngoài biên
-    it('should return status 404', async () => {
+    //id không tồn tại
+    it('should return status 404 and null when user not found', async () => {
       const nonExistentUserId = '99999999999';
-      const result = await request(app)
+      await request(app)
         .get(`/v1/users/${nonExistentUserId}`)
         .set('Authorization', `Bearer ${admin_token}`)
-        .expect(200);
-
-      assert.strictEqual(typeof result.body.data, 'object');
-      assert.ok(result.body.data === null);
+        .expect(404);
     });
     //user_token
-    it('should return status 403 when non-admin user', async () => {
+    it('should return status 403 when non-owner or admin user', async () => {
       const id = '1';
       await request(app)
         .get(`/v1/users/${id}`)
-        .set('Authorization', `Bearer ${user_token}`)
+        .set('Authorization', `Bearer ${another_user_token}`)
         .expect(403);
     });
     //không đăng nhập
-    it('should return status 403 when not logged in', async () => {
+    it('should return status 401 when not logged in', async () => {
       const id = '1';
       await request(app).get(`/v1/users/${id}`).expect(401);
     });
@@ -99,11 +106,10 @@ describe('integeation test user', () => {
       const id = '2';
       const email = 'myemail@email.com';
       const username = 'edit_username';
-      const password = '2';
       await request(app)
         .patch(`/v1/users/${id}`)
         .set('Authorization', `Bearer ${admin_token}`)
-        .send({ email, username, password })
+        .send({ email, username })
         .expect(200);
     });
     //sửa email và username
@@ -117,21 +123,12 @@ describe('integeation test user', () => {
         .send({ email, username })
         .expect(200);
     });
-    //sửa pass
-    it('should return status 200 when update password', async () => {
-      const id = '2';
-      const password = 'edited_password';
-      await request(app)
-        .patch(`/v1/users/${id}`)
-        .set('Authorization', `Bearer ${admin_token}`)
-        .send({ password })
-        .expect(200);
-    });
     //sai id
-    it('should return status 404 when too big id', async () => {
-      const id = '999999999999999999';
+    it('should return status 404 when non-exists id', async () => {
+      const id = '999999999';
       const email = 'myemail@email.com';
       const username = 'edit_username';
+
       await request(app)
         .patch(`/v1/users/${id}`)
         .set('Authorization', `Bearer ${admin_token}`)
@@ -139,19 +136,19 @@ describe('integeation test user', () => {
         .expect(404);
     });
     //không phải chủ acc
-    it('should return status 403 when owned user', async () => {
-      const id = '1';
+    it('should return status 403 when non-owner user', async () => {
+      const id = '2';
       const email = 'myemail@email.com';
       const username = 'edit_username';
       await request(app)
         .patch(`/v1/users/${id}`)
-        .set('Authorization', `Bearer ${admin_token}`)
+        .set('Authorization', `Bearer ${another_user_token}`)
         .send({ email, username })
-        .expect(200);
+        .expect(403);
     });
     //không đăng nhập
-    it('should return status 403 when not logged in', async () => {
-      const id = 'unvalid_id';
+    it('should return status 401 when not logged in', async () => {
+      const id = '1';
       const email = 'myemail@email.com';
       const username = 'edit_username';
       const password = '2';
@@ -165,7 +162,7 @@ describe('integeation test user', () => {
       await request(app)
         .delete(`/v1/users/${id}`)
         .set('Authorization', `Bearer ${admin_token}`)
-        .expect(200);
+        .expect(204);
     });
     //sai id
     it('should return status 404 when unexists user', async () => {

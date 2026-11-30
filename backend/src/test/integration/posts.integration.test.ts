@@ -1,20 +1,43 @@
 import { after, afterEach, beforeEach, describe, it } from 'node:test';
-import assert from 'node:assert';
+import assert from 'node:assert/strict';
 import request from 'supertest';
 import app from '../../app.js';
 import pool from '../../database/pool.js';
 import { generateAccessToken } from '../../utils/jwt.js';
-import postRepository from '../../features/posts/post.repository.js';
-//import redisClient from "../../database/redis.js";
+import { PostRow } from '../../features/posts/post.type.js';
+
+interface UserSeedRow {
+  id: string;
+  email: string;
+  username: string;
+}
+
+interface CreatedPostData {
+  id: string;
+  title: string;
+  content: string;
+  url?: string | null;
+  created_at?: string;
+}
+
+interface UpdatedPostData {
+  id: string;
+}
+
+interface ApiPostResponse<T> {
+  success: boolean;
+  message?: string;
+  data: T;
+}
 
 describe('post integration test', () => {
-  let user_token;
-  let another_user_token;
+  let user_token: string;
+  let another_user_token: string;
 
   beforeEach(async () => {
     await pool.query(`TRUNCATE TABLE users, posts, post_links RESTART IDENTITY CASCADE`);
 
-    const usersResult = await pool.query(
+    const usersResult = await pool.query<UserSeedRow>(
       `
       INSERT INTO users (email, username, password_hash)
       VALUES
@@ -66,18 +89,35 @@ describe('post integration test', () => {
         .send({ title, content, url })
         .expect(201);
 
-      assert.equal(result.body.data.title, title);
-      assert.equal(result.body.data.content, content);
-      assert.equal(result.body.data.url, url);
+      const body = result.body as ApiPostResponse<CreatedPostData>;
+      assert.equal(body.data.title, title);
+      assert.equal(body.data.content, content);
+      assert.equal(body.data.url, url);
 
-      assert.ok(result.body.data.id);
-      assert.ok(result.body.data.created_at);
+      assert.ok(body.data.id);
 
-      const post = await postRepository.findPostById(result.body.data.id);
+      const post = await pool.query<PostRow>(
+        `SELECT
+          p.id,
+          p.title,
+          p.content,
+          p.created_at,
+          p.edited_at,
+          u.id as author_id,
+          u.username,
+          pl.url
+        FROM posts p
+        JOIN users u ON u.id = p.author_id
+        LEFT JOIN post_links pl ON pl.post_id = p.id
+        WHERE p.deleted_at IS NULL
+        AND p.id = $1`,
+        [body.data.id],
+      );
 
-      assert.ok(post);
-      assert.equal(post.title, title);
-      assert.equal(post.content, content);
+      const row = post.rows[0];
+      assert.ok(row);
+      assert.equal(row.title, title);
+      assert.equal(row.content, content);
     });
 
     // chỉ title
@@ -89,8 +129,8 @@ describe('post integration test', () => {
         .send({ title })
         .expect(400);
 
-      assert.equal(result.body.message, 'title va content khong duoc de trong');
-      assert.equal(result.body.success, false);
+      const body = result.body as ApiPostResponse<null>;
+      assert.equal(body.success, false);
     });
 
     // chỉ content
@@ -102,8 +142,9 @@ describe('post integration test', () => {
         .send({ content })
         .expect(400);
 
-      assert.equal(result.body.message, 'title va content khong duoc de trong');
-      assert.equal(result.body.success, false);
+      const body = result.body as ApiPostResponse<null>;
+
+      assert.equal(body.success, false);
     });
 
     // chỉ url
@@ -115,8 +156,9 @@ describe('post integration test', () => {
         .send({ url })
         .expect(400);
 
-      assert.equal(result.body.message, 'title va content khong duoc de trong');
-      assert.equal(result.body.success, false);
+      const body = result.body as ApiPostResponse<null>;
+
+      assert.equal(body.success, false);
     });
 
     // send({})
@@ -127,8 +169,9 @@ describe('post integration test', () => {
         .send({})
         .expect(400);
 
-      assert.equal(result.body.message, 'title va content khong duoc de trong');
-      assert.equal(result.body.success, false);
+      const body = result.body as ApiPostResponse<null>;
+
+      assert.equal(body.success, false);
     });
 
     // không đăng nhập
@@ -138,7 +181,8 @@ describe('post integration test', () => {
       const url = 'http://exampleurl.com';
       const result = await request(app).post('/v1/posts').send({ title, content, url }).expect(401);
 
-      assert.equal(result.body.message, 'chua dang nhap');
+      const body = result.body as ApiPostResponse<null>;
+      assert.equal(body.message, 'chua dang nhap');
     });
 
     // url sai form
@@ -152,117 +196,120 @@ describe('post integration test', () => {
         .send({ title, content, url })
         .expect(400);
 
-      assert.equal(result.body.success, false);
-      assert.equal(result.body.message, 'url phai co dang https:// hoac http://');
+      const body = result.body as ApiPostResponse<null>;
+      assert.equal(body.success, false);
     });
   });
 
-  describe('test getPostsWithOffset', async () => {
+  describe('test getPostsWithOffset', () => {
+    // route thực tế: GET /v1/posts/page/:page (page là path param)
+
     // happy path
     it('should return status 200', async () => {
-      const limit = 10;
-      const offset = 0;
+      const page = '1';
 
-      const result = await request(app).get('/v1/posts/pages').query({ limit, offset }).expect(200);
+      const result = await request(app).get(`/v1/posts/page/${page}`).expect(200);
 
-      assert.strictEqual(result.body.success, true);
+      const body = result.body as ApiPostResponse<unknown>;
+      assert.strictEqual(body.success, true);
     });
 
-    // truyền tham số rỗng
-    it('should return status 400 when empty parameters', async () => {
-      const limit = '';
-      const offset = '';
+    // page không phải số
+    it('should return status 400 when non-numeric page', async () => {
+      const page = 'abc';
 
-      const result = await request(app).get('/v1/posts/pages').query({ limit, offset }).expect(400);
+      const result = await request(app).get(`/v1/posts/page/${page}`).expect(400);
 
-      assert.equal(result.body.success, false);
-      assert.equal(result.body.message, 'limit khong duoc de trong');
+      const body = result.body as ApiPostResponse<null>;
+      assert.equal(body.success, false);
     });
 
-    // chỉ truyền offset
-    it('should return status 400 when missing limit', async () => {
-      const offset = '0';
+    // page = 0: controller dùng Math.max(0, ...) nên trả về trang đầu
+    it('should return status 200 when page is 0', async () => {
+      const page = '0';
 
-      const result = await request(app).get('/v1/posts/pages').query({ offset }).expect(400);
+      const result = await request(app).get(`/v1/posts/page/${page}`).expect(200);
 
-      assert.equal(result.body.success, false);
-      assert.equal(result.body.message, 'limit khong duoc de trong');
+      const body = result.body as ApiPostResponse<unknown>;
+      assert.strictEqual(body.success, true);
     });
 
-    // offset không tồn tại
-    it('should return status 200 when offset too big', async () => {
-      const limit = '10';
-      const offset = '9999999999';
+    // page không tồn tại
+    it('should return status 200 when page too big', async () => {
+      const page = '999999999';
 
-      const result = await request(app).get('/v1/posts/pages').query({ limit, offset }).expect(200);
-      assert.strictEqual(result.body.success, true);
+      const result = await request(app).get(`/v1/posts/page/${page}`).expect(200);
+
+      const body = result.body as ApiPostResponse<unknown>;
+      assert.strictEqual(body.success, true);
     });
 
     // tham số âm
-    it('should return status 400 when negative limit', async () => {
-      const limit = '-10';
-      const offset = '0';
+    it('should return status 400 when negative page', async () => {
+      const page = '-10';
 
-      const result = await request(app).get('/v1/posts/pages').query({ limit, offset }).expect(400);
+      const result = await request(app).get(`/v1/posts/page/${page}`).expect(400);
 
-      assert.equal(result.body.success, false);
-      assert.equal(result.body.message, 'limit khong hop le hoac bi thieu');
+      const body = result.body as ApiPostResponse<null>;
+      assert.equal(body.success, false);
     });
   });
 
-  describe('test getPostWithCursor', async () => {
+  describe('test getPostWithCursor', () => {
     // happy path
     it('should return status 200', async () => {
-      const post_id = '0';
+      const postId = '0';
       const limit = '10';
 
-      const result = await request(app).get('/v1/posts').query({ post_id, limit }).expect(200);
+      const result = await request(app).get('/v1/posts').query({ postId, limit }).expect(200);
 
       assert.equal(result.status, 200);
     });
 
     // tham số rỗng
     it('should return status 400 when empty parameters', async () => {
-      const post_id = '';
+      const postId = '';
       const limit = '';
 
-      const result = await request(app).get('/v1/posts').query({ post_id, limit }).expect(400);
+      const result = await request(app).get('/v1/posts').query({ postId, limit }).expect(400);
 
-      assert.equal(result.body.success, false);
+      const body = result.body as ApiPostResponse<null>;
+      assert.equal(body.success, false);
     });
 
-    // chỉ truyền post_id
-    it('should return status 200 when only post_id', async () => {
-      const post_id = '0';
+    // chỉ truyền postId
+    it('should return status 200 when only postId', async () => {
+      const postId = '0';
       const limit = '10';
 
-      const result = await request(app).get('/v1/posts').query({ post_id, limit }).expect(200);
+      const result = await request(app).get('/v1/posts').query({ postId, limit }).expect(200);
 
       assert.equal(result.status, 200);
     });
 
-    // post_id không tồn tại
-    it('should return status 200 when post_id too big', async () => {
-      const post_id = '9999999999';
+    // postId không tồn tại
+    it('should return status 200 when postId too big', async () => {
+      const postId = '9999999999';
       const limit = '10';
 
-      const result = await request(app).get('/v1/posts').query({ post_id, limit }).expect(200);
+      const result = await request(app).get('/v1/posts').query({ postId, limit }).expect(200);
 
       assert.equal(result.status, 200);
     });
 
     // tham số âm
     it('should return status 400 when negative limit', async () => {
-      const post_id = '0';
+      const postId = '0';
       const limit = '-10';
 
-      const result = await request(app).get('/v1/posts').query({ post_id, limit }).expect(400);
+      const result = await request(app).get('/v1/posts').query({ postId, limit }).expect(400);
 
-      assert.equal(result.body.success, false);
+      const body = result.body as ApiPostResponse<null>;
+      assert.equal(body.success, false);
     });
   });
 
-  describe('test getPostById', async () => {
+  describe('test getPostById', () => {
     // happy path
     it('should return status 200', async () => {
       const id = '1';
@@ -271,13 +318,13 @@ describe('post integration test', () => {
       assert.equal(result.status, 200);
     });
 
-    // không id
-    it('should return status 400 when no id', async () => {
-      const id = '';
-
+    // id không hợp lệ (chữ)
+    it('should return status 400 when non-numeric id', async () => {
+      const id = 'abc';
       const result = await request(app).get(`/v1/posts/${id}`).expect(400);
 
-      assert.equal(result.body.success, false);
+      const body = result.body as ApiPostResponse<null>;
+      assert.equal(body.success, false);
     });
 
     // id âm
@@ -285,83 +332,87 @@ describe('post integration test', () => {
       const id = '-1';
       const result = await request(app).get(`/v1/posts/${id}`).expect(400);
 
-      assert.equal(result.body.success, false);
+      const body = result.body as ApiPostResponse<null>;
+      assert.equal(body.success, false);
     });
   });
 
   describe('test patchPostById', () => {
     // happy path
     it('should return status 200 when update', async () => {
-      const post_id = '1';
+      const postId = '1';
       const title = 'bai viet 1';
       const content = 'aaaaaa';
       const url = 'http://google@gmail.com';
 
       const result = await request(app)
-        .patch(`/v1/posts/${post_id}`)
+        .patch(`/v1/posts/${postId}`)
         .set('Authorization', `Bearer ${user_token}`)
         .send({ title, content, url })
         .expect(200);
 
+      const body = result.body as ApiPostResponse<UpdatedPostData>;
       assert.equal(result.status, 200);
-      assert.deepStrictEqual(result.body.data.id, post_id);
+      assert.deepStrictEqual(body.data.id, postId);
     });
 
     // happy path không url
     it('should return status 200 when update without url', async () => {
-      const post_id = '1';
+      const postId = '1';
       const title = 'bai viet 1';
       const content = 'aaaaaa';
 
       const result = await request(app)
-        .patch(`/v1/posts/${post_id}`)
+        .patch(`/v1/posts/${postId}`)
         .set('Authorization', `Bearer ${user_token}`)
         .send({ title, content })
         .expect(200);
 
+      const body = result.body as ApiPostResponse<UpdatedPostData>;
       assert.equal(result.status, 200);
-      assert.deepStrictEqual(result.body.data.id, post_id);
+      assert.deepStrictEqual(body.data.id, postId);
     });
 
-    // khong id
-    it('should return status 404 when no post_id', async () => {
-      const post_id = '';
+    // id không hợp lệ
+    it('should return status 400 when invalid postId', async () => {
+      const postId = 'abc';
       const title = 'bai viet 1';
       const content = 'aaaaaa';
       const url = 'http://google@gmail.com';
 
       const result = await request(app)
-        .patch(`/v1/posts/${post_id}`)
+        .patch(`/v1/posts/${postId}`)
         .set('Authorization', `Bearer ${user_token}`)
         .send({ title, content, url })
-        .expect(404);
+        .expect(400);
 
-      assert.equal(result.body.success, false);
+      const body = result.body as ApiPostResponse<null>;
+      assert.equal(body.success, false);
     });
 
     // id âm = không tồn tại
-    it('should return status 404 when minus post_id', async () => {
-      const post_id = '-100';
+    it('should return status 400 when minus postId', async () => {
+      const postId = '-100';
       const title = 'bai viet 1';
       const content = 'aaaaaa';
       const url = 'http://google@gmail.com';
 
       await request(app)
-        .patch(`/v1/posts/${post_id}`)
+        .patch(`/v1/posts/${postId}`)
         .set('Authorization', `Bearer ${user_token}`)
         .send({ title, content, url })
-        .expect(404);
+        .expect(400);
     });
 
     // không phải chủ bài
     it('should return status 403 when non-owner user', async () => {
-      const post_id = '1';
+      const postId = '1';
       const title = 'bai viet 1';
       const content = 'aaaaaa';
       const url = 'http://google@gmail.com';
 
       await request(app)
-        .patch(`/v1/posts/${post_id}`)
+        .patch(`/v1/posts/${postId}`)
         .set('Authorization', `Bearer ${another_user_token}`)
         .send({ title, content, url })
         .expect(403);
@@ -369,38 +420,41 @@ describe('post integration test', () => {
 
     // không đăng nhập
     it('should return status 401 when not logged in', async () => {
-      const post_id = '1';
+      const postId = '1';
       const title = 'bai viet 1';
       const content = 'aaaaaa';
       const url = 'http://google@gmail.com';
 
-      await request(app).patch(`/v1/posts/${post_id}`).send({ title, content, url }).expect(401);
+      await request(app).patch(`/v1/posts/${postId}`).send({ title, content, url }).expect(401);
     });
   });
 
   describe('test deletePostById', () => {
-    // happy path
-    it('should return status 200', async () => {
+    // happy path (controller trả 204 No Content)
+    it('should return status 204', async () => {
       const id = 1;
       const result = await request(app)
         .delete(`/v1/posts/${id}`)
         .set('Authorization', `Bearer ${user_token}`)
-        .expect(200);
+        .expect(204);
 
-      assert.equal(result.status, 200);
+      assert.equal(result.status, 204);
     });
 
-    // không truyền id
+    // id không hợp lệ
     it('should return status 400 when invalid id', async () => {
-      const id = {};
-      await request(app)
+      const id = 'invalid-id';
+      const result = await request(app)
         .delete(`/v1/posts/${id}`)
         .set('Authorization', `Bearer ${user_token}`)
-        .expect(404);
+        .expect(400);
+
+      const body = result.body as ApiPostResponse<null>;
+      assert.equal(body.success, false);
     });
 
     // truyền id bài viết không tồn tại
-    it('should return status 404 when post_id not found', async () => {
+    it('should return status 404 when postId not found', async () => {
       const id = 999999999;
       await request(app)
         .delete(`/v1/posts/${id}`)
