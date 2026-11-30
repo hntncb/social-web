@@ -23,7 +23,7 @@ const options = {
       },
     },
   },
-  apis: ['./src/features/**/*.js'],
+  apis: ['./src/features/**/*.{js,ts}'],
 };
 
 const swaggerSpec = swaggerJSDoc(options);

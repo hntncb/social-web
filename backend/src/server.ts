@@ -3,5 +3,5 @@ import app from './app.js';
 const port = process.env.PORT || 3000;
 
 app.listen(port, () => {
-  console.log('server đang chạy...');
+  console.log(`Server đang chạy tại cổng ${port}`);
 });
