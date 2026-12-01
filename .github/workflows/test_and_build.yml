@@ -69,8 +69,8 @@ jobs:
           docker save backend:latest frontend:latest -o app.tar
 
       - name: Upload Docker image
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v6
         with:
           name: docker-image
-          path: my-app.tar
+          path: app.tar
           retention-days: 7
