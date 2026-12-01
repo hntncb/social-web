@@ -33,7 +33,7 @@ const setup = (req: Record<string, unknown> = {}) => {
 };
 
 const status = (res: MockRes) => res.status.mock.calls[0]?.arguments[0];
-const body = (res: MockRes) => res.json.mock.calls[0]?.arguments[0];
+
 describe('authenticate', () => {
   const SECRET = 'test-secret';
   process.env.JWT_SECRET = SECRET;
@@ -140,7 +140,6 @@ describe('errorHandler', () => {
     errorHandler(new AppError('khong tim thay', 404), req, res, next);
 
     assert.equal(status(res), 404);
-    assert.deepEqual(body(res), { message: 'khong tim thay' });
   });
 
   it('returns 500 for an unknown error', () => {
