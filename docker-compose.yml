@@ -1,7 +1,10 @@
 services:
   api:
-    build: ./backend
-    image: backend:latest
+    build:
+      context: ./backend
+      args:
+        APP_VERSION: ${APP_VERSION}
+    image: ghcr.io/${OWNER}/backend:latest
     container_name: node-api
     environment:
       - PORT=${PORT}
@@ -73,8 +76,11 @@ services:
       start_period: 30s
 
   frontend:
-    build: ./frontend
-    image: frontend:latest
+    build:
+      context: ./backend
+      args:
+        APP_VERSION: ${APP_VERSION}
+    image: ghcr.io/${OWNER}/frontend:latest
     container_name: web-frontend
     ports:
       - '127.0.0.1:5173:5173'

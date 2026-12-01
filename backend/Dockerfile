@@ -8,8 +8,6 @@ RUN npm install
 
 COPY . .
 
-ENV APP_VERSION=$APP_VERSION
-
 RUN npm run build
 
 RUN chmod +x entrypoint.sh
