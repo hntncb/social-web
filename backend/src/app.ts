@@ -42,6 +42,12 @@ app.use(
   swaggerUi.setup(swaggerSpec, { swaggerOptions: { persistAuthorization: true } }),
 );
 
+app.get('/version', (req, res) => {
+  res.json({
+    version: process.env.APP_VERSION
+  });
+});
+
 app.use('/v1/users', userRouter);
 
 app.use('/v1/auth', authRouter);
