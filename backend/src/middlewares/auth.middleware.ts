@@ -1,6 +1,6 @@
 import { Request, Response, NextFunction } from 'express';
-import jwt from 'jsonwebtoken';
 import { tokenSchema } from './middleware.type.js';
+import { verifyAccessToken } from '../utils/jwt.js';
 
 export const authenticate = (req: Request, res: Response, next: NextFunction) => {
   const authorization = req.headers.authorization;
@@ -22,7 +22,7 @@ export const authenticate = (req: Request, res: Response, next: NextFunction) =>
     if (!process.env.JWT_SECRET) {
       throw new Error('thieu JWT_SECRET');
     }
-    const payload = jwt.verify(token, process.env.JWT_SECRET);
+    const payload = verifyAccessToken(token);
     const parsed = tokenSchema.safeParse(payload);
 
     if (!parsed.success) {
@@ -35,7 +35,7 @@ export const authenticate = (req: Request, res: Response, next: NextFunction) =>
 
     next();
   } catch (error) {
-    if (error instanceof jwt.TokenExpiredError) {
+    if (error instanceof Error && error.name==='TokenExpiredError') {
       return res.status(401).json({
         message: 'token da het han',
       });

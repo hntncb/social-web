@@ -1,6 +1,6 @@
 import { Router } from 'express';
 import { login, register } from './auth.controller.js';
-import { validateLogin, validateRegister } from './auth.validation.js';
+import { validateLogin, validateRegister } from './auth.validate.js';
 const router = Router();
 
 /**
