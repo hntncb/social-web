@@ -6,7 +6,6 @@ import WebSocket, { WebSocketServer } from "ws";
 const listClients = new Map<string, Set<WebSocket>>();
 
 const authenticate = (token: string) => {
-    console.log(token);
     const payload = verifyAccessToken(token);
     const { sub } = tokenSchema.parse(payload);
     if (!sub) throw new Error("Token không hợp lệ");
@@ -21,7 +20,6 @@ export const registerMessageHandlers = (wss: WebSocketServer) => {
         let userId: string | undefined;
         ws.on("message", (data) => {
             const message = JSON.parse(data.toString());
-            console.log(message);
             if (!userId){
                 if (message.type !== "auth") return ws.close(4001, "Unauthorized");
                 if (!message.token) return ws.close(4001, "Unauthorized");

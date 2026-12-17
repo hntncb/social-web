@@ -15,6 +15,10 @@ export const NavLayout = () => {
   const HomePage = () => {
     navigate('/listpost/0');
   };
+  const ChatPage = () => {
+    navigate('/chat');
+  };
+
   return (
     <div className="flex min-h-screen flex-col">
       <header className="sticky top-0 flex gap-4 border bg-mist-600 p-5">
@@ -34,6 +38,13 @@ export const NavLayout = () => {
             Tôi
           </Button>
         )}
+        <Button
+          onClick={() => {
+            ChatPage();
+          }}
+        >
+          Chat
+        </Button>
         <Button
           onClick={() => {
             LogOut();
