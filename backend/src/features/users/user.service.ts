@@ -5,6 +5,7 @@ import {
   deleteById,
   findPasswordById,
   updatePassword,
+  findByUsername,
 } from './user.repository.js';
 import bcrypt from 'bcrypt';
 import { UpdateUser } from './user.types.js';
@@ -30,6 +31,17 @@ export const getById = async (id: string) => {
 
   if (!user) {
     log.warn({ id, reason: 'get_data_failed' });
+    throw new HttpError('Khong co thong tin', 404);
+  }
+
+  return user;
+};
+
+export const getByUsername = async (username: string) => {
+  const user = await findByUsername(username);
+
+  if (!user) {
+    log.warn({ username, reason: 'get_data_failed' });
     throw new HttpError('Khong co thong tin', 404);
   }
 

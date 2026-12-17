@@ -1,7 +1,7 @@
-import { getAll, getById, patchById, removeById } from './user.service.js';
+import { getAll, getById, getByUsername, patchById, removeById } from './user.service.js';
 import { Request, Response } from 'express';
 import { UpdateUser } from './user.types.js';
-import { idParamSchema } from '../../middlewares/validParams.js';
+import { idParamSchema, usernameParamSchema } from '../../middlewares/validParams.js';
 import { changeUserPassword } from './user.service.js';
 import { ChangePasswordSchema } from './user.schema.js';
 import { createLogger } from '../../utils/logger.js';
@@ -28,6 +28,25 @@ export const findById = async (req: Request, res: Response) => {
 
   const id = parsed.data;
   const user = await getById(id);
+
+  return res.status(200).json({
+    status: 'success',
+    data: user,
+  });
+};
+
+export const findByUsername = async (req: Request, res: Response) => {
+  const rawUsername = req.params.username;
+  console.log(rawUsername);
+  const parsed = usernameParamSchema.safeParse(rawUsername);
+  
+  if (!parsed.success) {
+    log.warn({ rawUsername, parsed }, 'zod check error');
+    return res.status(400).json({ message: 'Invalid id' });
+  }
+
+  const username = parsed.data;
+  const user = await getByUsername(username);
 
   return res.status(200).json({
     status: 'success',

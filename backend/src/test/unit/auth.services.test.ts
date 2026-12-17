@@ -181,7 +181,7 @@ describe('test authServices', () => {
       assert.strictEqual(findExistsByUsername.mock.calls[0].arguments[0], username);
       assert.strictEqual(hashMock.mock.callCount(), 1);
     });
-    //findByUsername trả về existingUser = mockUser[1] => 409 + đã tồn tại
+    //findExistByUsername trả về existingUser = mockUser[1] => 409 + đã tồn tại
     it('should return status 409 when already exists', async () => {
       const email = 'exampleemail@mail.com';
       const username = 'exampleuser';

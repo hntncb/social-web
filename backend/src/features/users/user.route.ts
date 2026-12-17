@@ -1,5 +1,5 @@
 import { Router } from 'express';
-import { findAll, findById, updateById, deleteById, changePassword } from './user.controller.js';
+import { findAll, findById, updateById, deleteById, changePassword, findByUsername } from './user.controller.js';
 import { authenticate } from '../../middlewares/auth.middleware.js';
 import {
   authorizeOwnerOrAdmin,
@@ -42,6 +42,25 @@ router.get('/', authenticate, authorizeRoles('admin'), findAll);
 router.get('/:id', authenticate, authorizeOwnerOrAdmin, findById);
 /**
  * @openapi
+ * /v1/users/search/{username}:
+ *   get:
+ *     tags:
+ *       - Users
+ *     summary: 'Tìm user qua username'
+ *     security:
+ *       - bearerAuth: []
+ *     parameters:
+ *       - in: path
+ *         name: username
+ *     responses:
+ *       200:
+ *         description: thành công
+ */
+
+router.get('/search/:username', authenticate, findByUsername);
+
+/**
+ * @openapi
  * /v1/users/{id}:
  *   patch:
  *     tags:
@@ -71,6 +90,7 @@ router.get('/:id', authenticate, authorizeOwnerOrAdmin, findById);
  *       401:
  *         description: tai khoan hoac mat khau khong dung
  */
+
 router.patch('/:id', authenticate, authorizeOwnerOrAdmin, updateById);
 /**
  * @openapi

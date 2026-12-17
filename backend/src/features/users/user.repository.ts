@@ -51,7 +51,24 @@ export const findById = async (id: string): Promise<UserDomain | null> => {
   return toUserDomain(row);
 };
 
-export const findByUsername = async (username: string) => {
+export const findByUsername = async (username: string): Promise<UserDomain | null> => {
+  const result = await pool.query<UserRow>(
+    `
+        SELECT ${USER_SELECT_COLUMNS}
+        FROM users
+        WHERE username = $1
+        AND deleted_at IS NULL
+        `,
+    [username],
+  );
+  const row = result.rows[0] ?? null;
+  if (!row) {
+    return null;
+  }
+  return toUserDomain(row);
+};
+
+export const findExistByUsername = async (username: string) => {
   const result = await pool.query(
     `
     SELECT EXISTS(

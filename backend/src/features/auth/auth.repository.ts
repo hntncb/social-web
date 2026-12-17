@@ -53,7 +53,7 @@ export const findExistsByUsername = async (username: string): Promise<boolean> =
   return result.rows[0].exists ?? false;
 };
 
-export const findByUsername = async (username: string): Promise<UserInfomation | null> => {
+export const findExistByUsername = async (username: string): Promise<UserInfomation | null> => {
   const result = await pool.query(
     `
         SELECT id, username, email
