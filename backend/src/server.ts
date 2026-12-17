@@ -1,7 +1,21 @@
 import app from './app.js';
+import { setupWs } from './ws.js';
+import { logger } from './utils/logger.js';
+import { registerMessageHandlers } from './features/chat/chat.route.js';
 
-const port = process.env.PORT || 3000;
+const port = Number(process.env.PORT) || 3000;
 
-app.listen(port, () => {
-  console.log(`Server đang chạy tại cổng ${port}`);
+const server = app.listen(port, () => {
+  logger.info(`Server đang chạy tại cổng ${port}`);
 });
+
+export const wss = setupWs(server);
+registerMessageHandlers(wss);
+
+function shutdown() {
+  wss.close();
+  server.close(() => process.exit(0));
+}
+
+process.on('SIGTERM', shutdown);
+process.on('SIGINT', shutdown);
