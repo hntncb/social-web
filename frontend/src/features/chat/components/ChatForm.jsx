@@ -1,11 +1,15 @@
 import {Button} from '@/shared/components/Button'
 import { useEffect, useRef, useState } from 'react'
+import { useParams } from 'react-router-dom';
 
 export const ChatForm = () => {
     const wsRef = useRef(null);
     const [message, setMessage] = useState('');
     const [receivedMessage, setReceivedMessage] = useState('');
-    const [id, setId] = useState('');
+
+    const params = useParams();
+
+    const receiverId = params["*"];
 
     useEffect(()=>{
         const ws = new WebSocket('ws://localhost:3000/ws');
@@ -41,10 +45,10 @@ export const ChatForm = () => {
     
     const sendMessage = () => {
         const ws = wsRef.current;
-        if (!id.trim() || !message.trim()) return;
+        if (!message.trim()) return;
 
         ws.send(JSON.stringify({
-            "type": "chat", "receiverId": id.trim(), "content": message
+            "type": "chat", receiverId, "content": message
         }))
 
         setMessage('');
@@ -57,7 +61,6 @@ export const ChatForm = () => {
                 <div className="bg-amber-50 h-150 p-5">
                     {receivedMessage}
                 </div>
-                <input value={id} placeholder='receiver id' onChange={(e) => setId(e.target.value)}/>
                 <textarea value={message} placeholder='Content' rows={1} className="bg-amber-50" onChange={(e) => setMessage(e.target.value)}/>
                 <Button onClick={sendMessage}>Send</Button>
             </main>

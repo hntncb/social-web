@@ -1,12 +1,12 @@
 import { useEffect, useState } from 'react';
-import { useParams } from 'react-router-dom';
+import { useNavigate, useParams } from 'react-router-dom';
 import { Button } from '@/shared/components/Button';
 import { Form } from '@/shared/components/Form';
 import { useGetPostContent } from '../hooks/useGetPostContent';
 import { useEditPostContent } from '../hooks/useEditPostContent';
 import { CommentForm } from '../../comments/components/CommentForm';
 import { toast, ToastContainer } from 'react-toastify';
-import axios from 'axios';
+import api from '../../../shared/services/api';
 
 export const DetailsPostForm = () => {
   const [isOpen, setOpen] = useState(null);
@@ -14,7 +14,8 @@ export const DetailsPostForm = () => {
   const [postContent, setPostContent] = useState(null);
   const { handleGetPostContent } = useGetPostContent();
   const { handleEditPostContent } = useEditPostContent();
-
+  const navigate = useNavigate();
+  
   const currentUserId = localStorage.getItem('current_id');
 
   const { postId } = useParams();
@@ -26,9 +27,8 @@ export const DetailsPostForm = () => {
     }
   };
 
-  useEffect(() => {
-    getPostContent();
-  }, [postId]);
+  useEffect(() => {getPostContent()}, [postId]);
+
   const editContent = async (e) => {
     e.preventDefault();
 
@@ -75,14 +75,17 @@ export const DetailsPostForm = () => {
   };
 
   const getUserInfomation = async (username) => {
-    const response = await axios.get(`/v1/users/${username}`, {
+    const response = await api.get(`/v1/users/search/${username}`, {
       headers: {
         Authorization: `Bearer ${localStorage.getItem("accessToken")}`,
         'Content-Type': 'application/json',
       },
     });
-    setInfomation(response.data.data);
-    console.log(infomation);
+    
+    const user = response.data.data;
+    if(response){
+      navigate(`/chat/${user.id}`);
+    }
   };
 
   return (
@@ -100,7 +103,7 @@ export const DetailsPostForm = () => {
             <article className="flex flex-col gap-4 border bg-amber-100 p-5">
               <b className="text-3xl">{postContent.title}</b>
               <p>Người đăng: </p>
-              <Button className="bg-auto" onClick={getUserInfomation(postContent.username)}>{postContent.username}</Button>
+              <Button className="bg-auto" onClick={()=>getUserInfomation(postContent.username)}>{postContent.username}</Button>
               {postContent.edited_at && (
                 <p className="text-sm">Chỉnh sửa lúc: {postContent.edited_at}</p>
               )}

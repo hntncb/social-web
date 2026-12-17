@@ -1,7 +1,7 @@
 import app from './app.js';
 import { setupWs } from './ws.js';
 import { logger } from './utils/logger.js';
-import { registerMessageHandlers } from './features/chat/chat.route.js';
+import { registerMessageHandlers } from './features/message/message.socket.js';
 
 const port = Number(process.env.PORT) || 3000;
 

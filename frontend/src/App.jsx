@@ -17,7 +17,7 @@ function App() {
         <Route path="/listpost/:currentPage" element={<ListPostPage />} />
         <Route path="/post/:postId" element={<PostPage />} />
         <Route path="/me" element={<SelfInfomationPage />} />
-        <Route path="/chat" element={<ChatPage />} />
+        <Route path="/chat/*" element={<ChatPage />} />
       </Route>
     </Routes>
   );
