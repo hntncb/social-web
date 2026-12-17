@@ -6,6 +6,8 @@ COPY package*.json ./
 
 RUN npm install
 
+ARG APP_VERSION
+
 COPY . .
 
 RUN npm run build

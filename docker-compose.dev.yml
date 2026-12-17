@@ -2,8 +2,10 @@ services:
   api:
     build:
       context: ./backend
-
     image: backend:latest
+    ports:
+      - "3000:3000"
+      - "9229:9229"
     container_name: node-api
     environment:
       - PORT=${PORT}
@@ -76,7 +78,7 @@ services:
 
   frontend:
     build:
-      context: ./backend
+      context: ./frontend
 
     image: frontend:latest
     container_name: web-frontend

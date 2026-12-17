@@ -32,4 +32,21 @@ export default defineConfig({
       },
     },
   },
+  preview: {
+    host: '0.0.0.0',
+    port: 5173,
+    strictPort: true,
+
+    proxy: {
+      '/v1': {
+        target: 'http://api:3000',
+        changeOrigin: true,
+        secure: false,
+      },
+      '/api': {
+        target: 'http://api:3000',
+        changeOrigin: true,
+      },
+    },
+  },
 });

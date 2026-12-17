@@ -77,7 +77,7 @@ services:
 
   frontend:
     build:
-      context: ./backend
+      context: ./frontend
       args:
         APP_VERSION: ${APP_VERSION}
     image: ghcr.io/${OWNER}/frontend:latest

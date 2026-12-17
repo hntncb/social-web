@@ -4,9 +4,8 @@
   "description": "",
   "main": "index.js",
   "scripts": {
-    "dev": "node dist/server.js",
+    "dev": "node --inspect=0.0.0.0:9229 dist/server.js",
     "build": "tsc",
-    "start": "node dist/server.js",
     "test:unit": "npm run build && node --test --experimental-test-coverage --test-coverage-exclude='**/logger.js' --experimental-test-module-mocks dist/test/unit/*.test.js",
     "test:unit:watch": "npm run build && node --inspect-brk=127.0.0.1:9229 --test --watch --experimental-test-coverage --test-coverage-exclude='**/logger.js' --experimental-test-module-mocks dist/test/unit/*.test.js",
     "test:integration": "npm run build && docker compose up --build --abort-on-container-exit --exit-code-from api-test api-test db-test",
@@ -33,6 +32,7 @@
     "@types/supertest": "^7.2.1",
     "@types/swagger-jsdoc": "^6.0.4",
     "@types/swagger-ui-express": "^4.1.8",
+    "@types/ws": "^8.18.2",
     "dbmate": "^2.35.0",
     "husky": "^9.1.7",
     "lint-staged": "^17.5.1",
@@ -53,6 +53,7 @@
     "redis": "^6.2.1",
     "swagger-jsdoc": "^6.2.8",
     "swagger-ui-express": "^5.0.1",
+    "ws": "^8.23.2",
     "zod": "^4.6.7"
   },
   "allowScripts": {
