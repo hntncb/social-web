@@ -24,7 +24,7 @@ api.interceptors.response.use(
     const isLoginRequest = error.config?.url?.includes('/v1/auth/login');
 
     if (error.response?.status === 401 && !isLoginRequest) {
-      const isConfirm = window.confirm('Phiên đăng nhập đã hết hạn. Vui lòng đăng nhập lại.');
+      const isConfirm = window.confirm('Phiên đăng nhập đã hết hạn hoặc chưa đăng nhập. Vui lòng đăng nhập lại.');
       if (isConfirm) {
         localStorage.removeItem('accessToken');
         localStorage.removeItem('current_id');
