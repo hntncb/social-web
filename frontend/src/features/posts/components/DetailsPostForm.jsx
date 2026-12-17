@@ -6,9 +6,11 @@ import { useGetPostContent } from '../hooks/useGetPostContent';
 import { useEditPostContent } from '../hooks/useEditPostContent';
 import { CommentForm } from '../../comments/components/CommentForm';
 import { toast, ToastContainer } from 'react-toastify';
+import axios from 'axios';
 
 export const DetailsPostForm = () => {
   const [isOpen, setOpen] = useState(null);
+  const [infomation, setInfomation] = useState(null);
   const [postContent, setPostContent] = useState(null);
   const { handleGetPostContent } = useGetPostContent();
   const { handleEditPostContent } = useEditPostContent();
@@ -72,6 +74,17 @@ export const DetailsPostForm = () => {
     }
   };
 
+  const getUserInfomation = async (username) => {
+    const response = await axios.get(`/v1/users/${username}`, {
+      headers: {
+        Authorization: `Bearer ${localStorage.getItem("accessToken")}`,
+        'Content-Type': 'application/json',
+      },
+    });
+    setInfomation(response.data.data);
+    console.log(infomation);
+  };
+
   return (
     <div>
       <ToastContainer position="top-right" autoClose={3000} />
@@ -86,7 +99,8 @@ export const DetailsPostForm = () => {
           {postContent && (
             <article className="flex flex-col gap-4 border bg-amber-100 p-5">
               <b className="text-3xl">{postContent.title}</b>
-              <p>Người đăng: {postContent.username}</p>
+              <p>Người đăng: </p>
+              <Button className="bg-auto" onClick={getUserInfomation(postContent.username)}>{postContent.username}</Button>
               {postContent.edited_at && (
                 <p className="text-sm">Chỉnh sửa lúc: {postContent.edited_at}</p>
               )}
