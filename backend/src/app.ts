@@ -6,6 +6,7 @@ import authRouter from './features/auth/auth.route.js';
 import postRouter from './features/posts/post.route.js';
 import commentRouter from './features/comment/comment.route.js';
 import messageRouter from './features/message/message.route.js';
+import friendRouter from './features/friend/friend.route.js';
 import { notFoundHandler } from './middlewares/notFoundHandler.middleware.js';
 import { errorHandler } from './middlewares/error.middleware.js';
 import swaggerSpec from './config/swagger.js';
@@ -58,6 +59,8 @@ app.use('/v1/posts', postRouter);
 app.use('/v1/comments', commentRouter);
 
 app.use('/v1/chat', messageRouter);
+
+app.use('/v1/friend', friendRouter);
 
 app.use(notFoundHandler);
 
