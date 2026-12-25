@@ -1,6 +1,7 @@
 import { Outlet } from 'react-router-dom';
 import { Button } from '../shared/components/Button';
 import { useNavigate } from 'react-router-dom';
+import { NotificationProvider } from '../features/notification/NotificationProvider';
 
 export const NavLayout = () => {
   const navigate = useNavigate();
@@ -18,10 +19,16 @@ export const NavLayout = () => {
   const ChatPage = () => {
     navigate('/chat');
   };
+  const NotificationPage = () => {
+    navigate('/notifications');
+  };
+  const FriendsPage = () => {
+    navigate('/friends');
+  };
 
   return (
-    <div className="flex min-h-screen flex-col">
-      <header className="sticky top-0 flex gap-4 border bg-mist-600 p-5">
+    <div className="flex overflow-hidden flex-col ">
+      <header className="sticky top-0 flex gap-4 border bg-mist-300 p-5">
         <Button
           onClick={() => {
             HomePage();
@@ -47,6 +54,20 @@ export const NavLayout = () => {
         </Button>
         <Button
           onClick={() => {
+            FriendsPage();
+          }}
+        >
+          Bạn bè
+        </Button>
+        <Button
+          onClick={() => {
+            NotificationPage();
+          }}
+        >
+          Thông báo
+        </Button>
+        <Button
+          onClick={() => {
             LogOut();
           }}
         >
@@ -54,7 +75,9 @@ export const NavLayout = () => {
         </Button>
       </header>
       <main>
-        <Outlet />
+        <NotificationProvider>
+          <Outlet />
+        </NotificationProvider>
       </main>
     </div>
   );

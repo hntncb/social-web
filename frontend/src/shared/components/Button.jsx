@@ -11,7 +11,7 @@ export const Button = ({
       type={type}
       onClick={onClick}
       disabled={disabled}
-      className={`flex cursor-pointer items-center justify-center rounded-sm border text-center ${className}`}
+      className={`flex cursor-pointer items-center justify-center rounded-sm text-center ${className} border`}
     >
       {loading ? 'Đang xử lý...' : children}
     </button>

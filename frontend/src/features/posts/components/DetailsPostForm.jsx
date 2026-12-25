@@ -102,7 +102,7 @@ export const DetailsPostForm = () => {
           {postContent && (
             <article className="flex flex-col gap-4 border bg-amber-100 p-5">
               <b className="text-3xl">{postContent.title}</b>
-              <p>Người đăng: </p><Button className="bg-auto border=0" onClick={()=>getUserInfomation(postContent.username)}>{postContent.username}</Button>
+              <p className='text-blue-700 cursor-pointer' onClick={()=>getUserInfomation(postContent.username)}>Người đăng: {postContent.username}</p>
               {postContent.edited_at && (
                 <p className="text-sm">Chỉnh sửa lúc: {postContent.edited_at}</p>
               )}

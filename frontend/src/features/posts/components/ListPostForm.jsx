@@ -69,7 +69,7 @@ export const ListPostForm = () => {
                 {post.title}
               </b>
               <h1>Người đăng: {post.username}</h1>
-              <h2>Đăng vào lúc: {formatDate(post.created_at)}</h2>
+              <h2>Đăng vào lúc: {formatDate(post.createdAt)}</h2>
             </article>
           ))}
         </div>
