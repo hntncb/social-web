@@ -17,6 +17,7 @@
     "react-router-dom": "^7.18.5",
     "react-toastify": "^11.2.0",
     "tailwindcss": "^4.3.4",
+    "uuid": "^14.0.3",
     "ws": "^8.23.2"
   },
   "devDependencies": {
