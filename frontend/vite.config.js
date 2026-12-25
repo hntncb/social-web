@@ -30,6 +30,15 @@ export default defineConfig({
         target: 'http://api:3000',
         changeOrigin: true,
       },
+      '/ws': {
+        target: 'http://api:3000',
+        ws: true,
+        changeOrigin: true,
+      },
+      '/sse': {
+        target: 'http://api:3000',
+        changeOrigin: true,
+      },
     },
   },
   preview: {
@@ -44,6 +53,15 @@ export default defineConfig({
         secure: false,
       },
       '/api': {
+        target: 'http://api:3000',
+        changeOrigin: true,
+      },
+      '/ws': {
+        target: 'http://api:3000',
+        ws: true,
+        changeOrigin: true,
+      },
+      '/sse': {
         target: 'http://api:3000',
         changeOrigin: true,
       },
