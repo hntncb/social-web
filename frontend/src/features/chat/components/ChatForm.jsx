@@ -1,68 +1,74 @@
-import {Button} from '@/shared/components/Button'
-import { useEffect, useRef, useState } from 'react'
-import { useParams } from 'react-router-dom';
+import { Button } from '@/shared/components/Button'
 
-export const ChatForm = () => {
-    const wsRef = useRef(null);
-    const [message, setMessage] = useState('');
-    const [receivedMessage, setReceivedMessage] = useState('');
-
-    const params = useParams();
-
-    const receiverId = params["*"];
-
-    useEffect(()=>{
-        const ws = new WebSocket('ws://localhost:3000/ws');
-
-        wsRef.current = ws;
-
-        const token = localStorage.getItem('accessToken');
-
-        ws.onopen = () => {
-            ws.send(JSON.stringify({
-                "type": "auth","token": token
-            }))
-        }
-
-        ws.onmessage = (event) => {
-            console.log('Server:', event.data);
-            setReceivedMessage(event.data);
-        };
-
-        ws.onerror = (error) => {
-            console.error('WebSocket error:', error);
-        };
-
-        ws.onclose = () => {
-            console.log('Disconnected');
-        };
-
-        return () => {
-            ws.close();
-        };
-
-    }, []);
-    
-    const sendMessage = () => {
-        const ws = wsRef.current;
-        if (!message.trim()) return;
-
-        ws.send(JSON.stringify({
-            "type": "chat", receiverId, "content": message
-        }))
-
-        setMessage('');
-    }
-
+export const ChatForm = ({
+    message,
+    setMessage,
+    messages,
+    sendMessage
+}) => {
+    const userId = localStorage.getItem("current_id");
     return (
-        <div className="bg-gray-400 min-h-screen">
-            <main className="flex flex-col p-2 gap-5">
-                <p>Chat room</p>
-                <div className="bg-amber-50 h-150 p-5">
-                    {receivedMessage}
+        <div className="h-auto flex flex-col bg-gray-400 overflow-hidden">
+            <main className="flex-1 min-h-0 flex flex-col p-2 gap-3">
+
+                <div className="bg-green-950 flex-1 min-h-0 p-5 overflow-y-auto">
+                    {messages.map((msg) => (
+                        <div key={msg.clientMessageId || msg.id}
+                        className={`flex flex-col ${
+                            msg.senderId === userId
+                                ? "items-end"
+                                : "items-start"
+                        }`}
+                        >
+                            <div
+                                className={`p-3 rounded flex w-fit ${
+                                    msg.senderId === userId
+                                    ? "bg-blue-300"
+                                    : "bg-white"
+                                }`}
+                            >
+                                <p>{msg.content}</p>
+
+                                {msg.status === 'sending' && (
+                                    <small className="text-gray-500">
+                                        Đang gửi...
+                                    </small>
+                                )}
+
+                                {msg.status === 'failed' && (
+                                    <small className="text-red-500">
+                                        Gửi thất bại
+                                    </small>
+                                )}
+                            </div>
+                            <div>
+                                <p className='text-amber-50 opacity-50'>{msg.updatedAt}</p>
+                            </div>
+                        </div>
+                    ))}
                 </div>
-                <textarea value={message} placeholder='Content' rows={1} className="bg-amber-50" onChange={(e) => setMessage(e.target.value)}/>
-                <Button onClick={sendMessage}>Send</Button>
+
+                <div className="flex gap-2 shrink-0">
+                    <textarea
+                        name="message"
+                        value={message}
+                        placeholder="Nhập nội dung"
+                        rows={1}
+                        onKeyDown={(e) => {
+                            if (e.key === 'Enter' && !e.shiftKey) {
+                                e.preventDefault()
+                                sendMessage()
+                            }
+                        }}
+                        className="bg-amber-50 flex-1 p-2 rounded resize-none"
+                        onChange={(e) => setMessage(e.target.value)}
+                    />
+
+                    <Button onClick={sendMessage}>
+                        Send
+                    </Button>
+                </div>
+
             </main>
         </div>
     )
