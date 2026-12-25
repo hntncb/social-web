@@ -2,6 +2,10 @@ import { WebSocketServer } from "ws";
 import { tokenSchema } from "../../middlewares/middleware.type.js";
 import { verifyAccessToken } from "../../utils/jwt.js";
 import { addClient, removeClient, sendMessage } from "./message.service.js";
+import { createLogger } from "../../utils/logger.js";
+import { AppError } from "../../middlewares/validParams.js";
+
+const log = createLogger('socket');
 
 const authenticate = (token: string) => {
     let payload;
@@ -9,7 +13,8 @@ const authenticate = (token: string) => {
     try {
         payload = verifyAccessToken(token);
     } catch {
-        throw new Error("ACCESS_TOKEN_INVALID");
+        log.error("ACCESS_TOKEN_INVALID");
+        throw new AppError("ACCESS_TOKEN_INVALID");
     }
 
     let parsed;
@@ -17,11 +22,13 @@ const authenticate = (token: string) => {
     try {
         parsed = tokenSchema.parse(payload);
     } catch {
-        throw new Error("ACCESS_TOKEN_PAYLOAD_INVALID");
+        log.error("ACCESS_TOKEN_PAYLOAD_INVALID");
+        throw new AppError("ACCESS_TOKEN_PAYLOAD_INVALID");
     }
 
     if (!parsed.sub) {
-        throw new Error("ACCESS_TOKEN_SUB_MISSING");
+        log.error("ACCESS_TOKEN_SUB_MISSING");
+        throw new AppError("ACCESS_TOKEN_SUB_MISSING");
     }
 
     return {
@@ -44,8 +51,8 @@ export const registerMessageHandlers = (wss: WebSocketServer) => {
                 userId = auth.userId;
                 addClient(userId, ws);
             }
-
-            if (message.type === "chat") sendMessage(message.receiverId, message.content);
+            log.info({userId,message}, "userId");
+            if (message.type === "chat") sendMessage(userId, message.receiverId, message.content,message.clientMessageId);
         });
 
         ws.on("close", () => {
