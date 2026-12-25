@@ -45,7 +45,7 @@ export const findByUserId = async(userId: string): Promise<FriendDomain[]|null> 
         FROM friends AS f 
         INNER JOIN users AS u 
             ON f.friend_id = u.id 
-        WHERE f.user_id = $1
+        WHERE f.user_id = $1 and f.status = 'accepted'
         UNION ALL
         SELECT 
             f.id, f.user_id, f.friend_id, f.status, f.created_at, f.updated_at, 

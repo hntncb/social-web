@@ -7,12 +7,13 @@ import postRouter from './features/posts/post.route.js';
 import commentRouter from './features/comment/comment.route.js';
 import messageRouter from './features/message/message.route.js';
 import friendRouter from './features/friend/friend.route.js';
+import sseRouter from './features/notification/sseRouter.js';
 import { notFoundHandler } from './middlewares/notFoundHandler.middleware.js';
 import { errorHandler } from './middlewares/error.middleware.js';
-import swaggerSpec from './config/swagger.js';
-import swaggerUi from 'swagger-ui-express';
 import { pinoHttp } from 'pino-http';
 import { logger } from './utils/logger.js';
+import swaggerSpec from './config/swagger.js';
+import swaggerUi from 'swagger-ui-express';
 
 const app = express();
 
@@ -61,6 +62,8 @@ app.use('/v1/comments', commentRouter);
 app.use('/v1/chat', messageRouter);
 
 app.use('/v1/friend', friendRouter);
+
+app.use('/sse', sseRouter);
 
 app.use(notFoundHandler);
 

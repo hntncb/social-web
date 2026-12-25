@@ -15,6 +15,7 @@ registerMessageHandlers(wss);
 function shutdown() {
   wss.close();
   server.close(() => process.exit(0));
+  server.closeAllConnections();
 }
 
 process.on('SIGTERM', shutdown);
