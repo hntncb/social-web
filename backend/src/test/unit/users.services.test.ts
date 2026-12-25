@@ -16,10 +16,11 @@ const findAll = mock.fn<() => Promise<mockUser[]>>();
 const updatePassword = mock.fn<(id: string, newPassword: string) => Promise<boolean>>();
 const updateById = mock.fn<(id: string, data: Partial<UpdateUser>) => Promise<mockUser>>();
 const findById = mock.fn<(id: string) => Promise<mockUser>>();
+const findByUsername = mock.fn<(id: string) => Promise<mockUser>>();
 const deleteById = mock.fn<(id: string) => Promise<boolean>>();
 
 mock.module('../../features/users/user.repository.js', {
-  exports: { findPasswordById, updatePassword, findById, updateById, deleteById, findAll },
+  exports: { findPasswordById, updatePassword, findById, updateById, deleteById, findAll, findByUsername },
 });
 
 const { getAll, getById, patchById, changeUserPassword, removeById } =
