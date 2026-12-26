@@ -117,7 +117,6 @@ export const createMessage = async (
     clientMessageId: string,
     content: string,
 ): Promise<MessageDomain> => {
-    console.log(senderId);
     const result = await client.query<MessageRow>(`
         INSERT INTO messages (
             sender_id,

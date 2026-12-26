@@ -71,9 +71,13 @@ export const getConversation = async (
 ) => {
     try {
         const directKey = buildDirectKey(senderId, receiverId);
-        const Conversation = await getConversationId(directKey);
 
-        const result = await getMessageByConversation(Conversation[0].id);
+        const conversation = await getConversationId(directKey);
+
+        if (!conversation || conversation.length === 0) {
+            return [];
+        }
+        const result = await getMessageByConversation(conversation[0].id);
 
         return result;
     } catch (error) {
@@ -83,7 +87,6 @@ export const getConversation = async (
 };
 
 export const getMessages = async(conversationId: string) => {
-
     const result = await getMessageByConversation(conversationId);
     return result;
 }
