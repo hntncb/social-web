@@ -37,7 +37,6 @@ export const findById = async (req: Request, res: Response) => {
 
 export const findByUsername = async (req: Request, res: Response) => {
   const rawUsername = req.params.username;
-  console.log(rawUsername);
   const parsed = usernameParamSchema.safeParse(rawUsername);
   
   if (!parsed.success) {
