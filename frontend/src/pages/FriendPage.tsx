@@ -11,12 +11,26 @@ export const FriendsPage = () => {
     const {
         friendList,
         inviteFriendList,
-        updateFriendStatus
+        updateFriendStatus,
+        searchFriend,
+        friendSearchList,
+        addFriend
     } = useFriends();
 
     return (
         <main className="flex flex-col p-2 gap-5">
-            <SearchUser />
+            <SearchUser 
+                searchFriend={searchFriend}
+            />
+            <FriendList
+                friends={friendSearchList}
+                showOptionsButton={true}
+                onUpdateStatus={updateFriendStatus}
+                addFriend={addFriend}
+                onChat={(friend) =>
+                    navigate(`/chat/${friend.friendUserId}`)
+                }
+            />
 
             <FriendInvites
                 invites={inviteFriendList}
@@ -30,6 +44,7 @@ export const FriendsPage = () => {
                     friends={friendList}
                     showOptionsButton={true}
                     onUpdateStatus={updateFriendStatus}
+                    addFriend={addFriend}
                     onChat={(friend) =>
                         navigate(`/chat/${friend.friendUserId}`)
                     }

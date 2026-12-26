@@ -4,6 +4,7 @@ import api from "@/shared/services/api";
 export const useFriends = () => {
     const [friendList, setFriendList] = useState([]);
     const [inviteFriendList, setInviteFriendList] = useState([]);
+    const [friendSearchList, setFriendSearchList] = useState([]);
 
     const getFriendList = async () => {
         try {
@@ -16,13 +17,34 @@ export const useFriends = () => {
             console.error("Lỗi lấy danh sách bạn bè:", error);
         }
     };
-    
+    const searchFriend = async (username) => {
+        try {
+            const response = await api.get(`/v1/users/search/${username}`);
+            const friends = [response.data.data]
+            
+            setFriendSearchList(friends);
+            
+        } catch (error) {
+            console.error("Lỗi lấy danh sách bạn bè:", error);
+        }
+    };
+    const addFriend = async (friendId) => {
+        try {
+            const response = await api.post(`/v1/friend/`,{
+                friendId: friendId,
+            });
+
+            return response;
+        } catch (error) {
+            console.error("Lỗi lấy danh sách bạn bè:", error);
+        }
+    };
     const updateFriendStatus = async (friendId, status) => {
         try {
             const response = await api.patch("/v1/friend",
                 {
-                    "friendId" : friendId,
-                    "status": status
+                    friendId : friendId,
+                    status: status
                 }
             );
             if(response){
@@ -37,11 +59,14 @@ export const useFriends = () => {
     useEffect(() => {
         getFriendList();
     }, []);
-
+    console.log(inviteFriendList);
     return {
         friendList,
         inviteFriendList,
         updateFriendStatus,
-        getFriendList
+        getFriendList,
+        searchFriend,
+        friendSearchList,
+        addFriend
     };
 }

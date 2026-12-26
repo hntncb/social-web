@@ -12,6 +12,7 @@ type FriendListProps = {
     onSelect?: (friend: Friend) => void;
     showOptionsButton?: boolean;
     onUpdateStatus: (friendId: string, status: string) => void;
+    addFriend: (friendId: string) => void,
 };
 
 export const FriendList = ({
@@ -19,7 +20,8 @@ export const FriendList = ({
     onChat,
     onSelect,
     showOptionsButton = false,
-    onUpdateStatus
+    onUpdateStatus,
+    addFriend
 }: FriendListProps) => {
     return (
         <div className="flex flex-col gap-2">
@@ -36,9 +38,12 @@ export const FriendList = ({
                                 <Button className="border=0 text-blue-500" onClick={() => onChat?.(friend)}>
                                     Chat
                                 </Button>
-                                <Button className="border=0 text-blue-500" onClick={() => onUpdateStatus(String(friend.id), "cancelled")}>
+                                {friend.friendUserId ?
+                                (<Button className="border=0 text-blue-500" onClick={() => onUpdateStatus(String(friend.id), "cancelled")}>
                                     Hủy kết bạn
-                                </Button>
+                                </Button>):(<Button className="border=0 text-blue-500" onClick={() => addFriend(String(friend.id))}>
+                                    Kết bạn
+                                </Button>)}
                             </div>
                         )}
                     </div>

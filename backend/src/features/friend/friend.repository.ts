@@ -1,4 +1,7 @@
 import pool from "../../database/pool.js";
+import { createLogger } from "../../utils/logger.js";
+
+const log = createLogger('friend repository');
 
 export enum FriendStatus {'pending','accepted','rejected','blocked','cancelled'}
 
@@ -81,6 +84,8 @@ export const createFriendship = async(userId: string, friendId: string): Promise
 }
 
 export const patchById = async(id: string, friendId: string, status: FriendStatus): Promise<boolean> => {
+    log.info({id, friendId,status});
+
     const result = await pool.query(`
         UPDATE friends 
         SET status = $3, 
@@ -93,8 +98,5 @@ export const patchById = async(id: string, friendId: string, status: FriendStatu
         `,[id, friendId, status]
     );
 
-    const rowCount = result.rows[0];
-    console.log(rowCount);
-
-    return (rowCount ?? 0) > 0;
+    return (result.rowCount ?? 0) > 0;
 }

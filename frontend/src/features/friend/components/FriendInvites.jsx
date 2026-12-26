@@ -10,14 +10,14 @@ export const FriendInvites = ({
 
             {invites.map((friend) => (
                 <div
-                    key={friend.id}
+                    key={friend.friendUserId}
                     className="flex items-center gap-5 p-2 bg-amber-100"
                 >
                     <span>{friend.username}</span>
 
                     <Button
                         onClick={() =>
-                            onUpdateStatus(friend.id, "accepted")
+                            onUpdateStatus(friend.friendUserId, "accepted")
                         }
                     >
                         Accept
@@ -25,7 +25,7 @@ export const FriendInvites = ({
 
                     <Button
                         onClick={() =>
-                            onUpdateStatus(friend.id, "rejected")
+                            onUpdateStatus(friend.friendUserId, "rejected")
                         }
                     >
                         Reject

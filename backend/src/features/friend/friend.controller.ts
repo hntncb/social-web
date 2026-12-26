@@ -1,5 +1,8 @@
 import { Request, Response } from "express";
 import { getByUserId, inviteFriendship, updateById } from "./friend.services.js";
+import { createLogger } from "../../utils/logger.js";
+
+const log = createLogger('friend controller');
 
 export const getFriends = async(req: Request, res: Response) => {
     const userId = req.user?.id;
@@ -17,7 +20,7 @@ export const getFriends = async(req: Request, res: Response) => {
 }
 
 export const addFriend = async(req: Request, res: Response) => {
-    console.log('HIT addFriend', { user: req.user, body: req.body });
+    log.info({ user: req.user, body: req.body }, 'HIT addFriend');
     const userId = req.user?.id;
     const friendId = req.body.friendId;
     
@@ -40,7 +43,7 @@ export const update = async(req: Request, res: Response) => {
         return res.status(401).json({ message: 'Unauthorized' });
     }
     const {friendId, status} = req.body;
-    
+    log.info({userId, friendId, status}, 'update');
     const result = await updateById(userId, friendId, status);
     if (!result) {
         return res.status(404).json({ message: 'no result' });
