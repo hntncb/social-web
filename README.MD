@@ -12,8 +12,8 @@
 Tài khoản demo (quyền admin):
 
 ```
-Username: admin
-Password: 1
+Username: admin123
+Password: admin123
 ```
 
 Bạn cũng có thể tự đăng ký một tài khoản thường ngay trên trang đăng ký. Vui lòng không nhập thông tin nhạy cảm vì đây là trang thử nghiệm.
