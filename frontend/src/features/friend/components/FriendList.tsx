@@ -23,7 +23,7 @@ export const FriendList = ({
     onUpdateStatus,
     addFriend
 }: FriendListProps) => {
-    const userId = Number(localStorage.getItem('current_id'));
+    const userId = localStorage.getItem('current_id');
     return (
         <div className="flex flex-col gap-2">
             {friends.length > 0 ? (
@@ -32,7 +32,11 @@ export const FriendList = ({
                         key={friend.id}
                         className="flex items-center justify-between p-2 cursor-pointer bg-amber-100"
                     >
-                        <span onClick={() => onSelect?.(friend)}>{friend.username}</span>
+                        <span onClick={() => {
+                            onSelect?.(friend)
+                        }}>
+                            {friend.username}
+                        </span>
 
                         {(showOptionsButton && String(friend.id) !== String(userId)) && (
                             <div className="flex flex-row gap-2">

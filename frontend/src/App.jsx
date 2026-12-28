@@ -5,7 +5,7 @@ import { RegisterPage } from './pages/RegisterPage';
 import { PostPage } from './pages/PostPage';
 import { FriendsPage } from './pages/FriendPage';
 import { ListPostPage } from './pages/ListPostPage';
-import { SelfInfomationPage } from './pages/SelfInformationPage';
+import { UserInformationPage } from './pages/UserInformationPage';
 import { ChatPage } from './pages/ChatPage';
 import { NotificationPage } from './pages/NotificationPage';
 
@@ -19,7 +19,7 @@ function App() {
       <Route element={<NavLayout />}>
         <Route path="/listpost/:currentPage" element={<ListPostPage />} />
         <Route path="/post/:postId" element={<PostPage />} />
-        <Route path="/me" element={<SelfInfomationPage />} />
+        <Route path="/user/:userId" element={<UserInformationPage />} />
         <Route path="/friends" element={<FriendsPage />} />
         <Route path="/chat/*" element={<ChatPage />} />
         <Route path="/notifications" element={<NotificationPage />} />

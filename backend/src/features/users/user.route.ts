@@ -39,7 +39,7 @@ router.get('/', authenticate, authorizeRoles('admin'), findAll);
  *       200:
  *         description: thành công
  */
-router.get('/:id', authenticate, authorizeOwnerOrAdmin, findById);
+router.get('/:id', authenticate, findById);
 /**
  * @openapi
  * /v1/users/search/{username}:

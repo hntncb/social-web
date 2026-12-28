@@ -5,13 +5,14 @@ import { NotificationProvider } from '../features/notification/NotificationProvi
 
 export const NavLayout = () => {
   const navigate = useNavigate();
+  const userId = localStorage.getItem('current_id');
   const LogOut = () => {
     localStorage.removeItem('accessToken');
     localStorage.removeItem('current_id');
     navigate('/login');
   };
   const SelfInfomation = () => {
-    navigate('/me');
+    navigate(`/user/${userId}`);
   };
   const HomePage = () => {
     navigate('/listpost/0');
@@ -36,7 +37,7 @@ export const NavLayout = () => {
         >
           Trang chủ
         </Button>
-        {window.location.pathname !== '/me' && (
+        {window.location.pathname !== `/user/${userId}` && (
           <Button
             onClick={() => {
               SelfInfomation();

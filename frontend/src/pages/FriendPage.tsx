@@ -17,6 +17,10 @@ export const FriendsPage = () => {
         addFriend
     } = useFriends();
 
+    const handleSelect = (friend: any) => {
+        navigate(`/user/${friend.friendUserId }`)
+    };
+
     return (
         <main className="flex flex-col p-2 gap-5">
             <SearchUser 
@@ -27,6 +31,7 @@ export const FriendsPage = () => {
                 showOptionsButton={true}
                 onUpdateStatus={updateFriendStatus}
                 addFriend={addFriend}
+                onSelect={handleSelect}
                 onChat={(friend) =>
                     navigate(`/chat/${friend.friendUserId}`)
                 }
@@ -45,6 +50,7 @@ export const FriendsPage = () => {
                     showOptionsButton={true}
                     onUpdateStatus={updateFriendStatus}
                     addFriend={addFriend}
+                    onSelect={handleSelect}
                     onChat={(friend) =>
                         navigate(`/chat/${friend.friendUserId}`)
                     }
