@@ -51,7 +51,7 @@ export const registerMessageHandlers = (wss: WebSocketServer) => {
                 userId = auth.userId;
                 addClient(userId, ws);
             }
-            log.info({userId,message}, "userId");
+            log.info({userId}, "userId");
             if (message.type === "chat") sendMessage(userId, message.receiverId, message.content,message.clientMessageId);
         });
 
