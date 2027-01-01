@@ -23,7 +23,6 @@ services:
     profiles: ['test']
     build: .
     container_name: node-api-test
-
     environment:
       NODE_ENV: test
       PORT: 3001
@@ -46,8 +45,6 @@ services:
       - sh
   db-test:
     image: postgres:16-alpine
-    ports:
-      - "5432:5432"
     container_name: postgres-node-test
     environment:
       - POSTGRES_USER=${POSTGRES_USER}
@@ -64,6 +61,8 @@ services:
 
   postgres:
     image: postgres:16-alpine
+    ports:
+      - "5432:5432"
     container_name: postgres-node
     environment:
       - POSTGRES_USER=${POSTGRES_USER}

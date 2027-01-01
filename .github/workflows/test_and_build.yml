@@ -76,3 +76,16 @@ jobs:
       - name: Upload Docker image
         run: |
           docker compose push
+
+  notify:
+    needs: build
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Notify relay to deploy
+        run: |
+          curl --fail-with-body -X POST \
+            --retry 5 --retry-delay 15 --max-time 60 \
+            -H "Authorization: Bearer ${{ secrets.DEPLOY_TOKEN }}" \
+            "${{ secrets.RELAY_HTTP_URL }}/__deploy"
