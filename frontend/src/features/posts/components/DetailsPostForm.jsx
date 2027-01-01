@@ -5,7 +5,7 @@ import { Form } from '@/shared/components/Form';
 import { useGetPostContent } from '../hooks/useGetPostContent';
 import { useEditPostContent } from '../hooks/useEditPostContent';
 import { CommentForm } from '../../comments/components/CommentForm';
-import { toast, ToastContainer } from 'react-toastify';
+import { toast } from 'react-toastify';
 import api from '../../../shared/services/api';
 
 export const DetailsPostForm = () => {
@@ -90,7 +90,6 @@ export const DetailsPostForm = () => {
 
   return (
     <div>
-      <ToastContainer position="top-right" autoClose={3000} />
       <main className="grid min-h-screen items-center justify-center bg-indigo-200">
         <div className="flex w-fit flex-col items-center gap-4 px-20 py-5">
           Nội dung bài viết

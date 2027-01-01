@@ -4,7 +4,7 @@ import { useInfomation } from '../features/auth/hooks/useInfomation';
 
 export const UserInformationPage = () => {
   const { userId } = useParams();
-  console.log(userId);
+  
   const {
     handleUpdateInfomation,
     handleUpdatePassword,

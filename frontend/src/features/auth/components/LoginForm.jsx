@@ -1,7 +1,7 @@
 import { useNavigate } from 'react-router-dom';
 import { Button } from '@/shared/components/Button';
 import { useLogin } from '../hooks/useLogin';
-import { ToastContainer, toast } from 'react-toastify';
+import { toast } from 'react-toastify';
 import 'react-toastify/dist/ReactToastify.css';
 import { useEffect } from 'react';
 
@@ -49,7 +49,6 @@ export const LoginForm = () => {
 
   return (
     <main>
-      <ToastContainer position="top-right" autoClose={3000} />
       <div className="flex flex-col gap-5 bg-emerald-100 p-2">
         <form className="flex flex-col border p-2" onSubmit={onSubmit}>
           <input type="text" name="username" placeholder="Tên đăng nhập" />

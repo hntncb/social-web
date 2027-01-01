@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { Button } from '@/shared/components/Button';
 import { Form } from '@/shared/components/Form';
 import { userCreatePost } from '../hooks/useCreatePost';
-import { ToastContainer, toast } from 'react-toastify';
+import { toast } from 'react-toastify';
 import 'react-toastify/dist/ReactToastify.css';
 
 export const CreatePostForm = ({ onPostCreated }) => {
@@ -56,7 +56,6 @@ export const CreatePostForm = ({ onPostCreated }) => {
   };
   return (
     <main className="w-2/3 gap-2 border bg-amber-200 p-2">
-      <ToastContainer position="top-right" autoClose={3000} />
       <div>
         {' '}
         Hãy thêm một bài viết

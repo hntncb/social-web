@@ -28,7 +28,7 @@ export const NavLayout = () => {
   };
 
   return (
-    <div className="flex overflow-hidden flex-col ">
+    <div className="flex flex-col overflow-hidden">
       <header className="sticky top-0 flex gap-4 border bg-mist-300 p-5">
         <Button
           onClick={() => {

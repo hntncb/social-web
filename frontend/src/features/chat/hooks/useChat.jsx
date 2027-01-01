@@ -2,9 +2,12 @@ import { useEffect, useRef, useState } from 'react'
 import { useParams } from 'react-router-dom';
 import { v4 as uuidv4 } from 'uuid';
 import api from "@/shared/services/api";
+import { toast } from 'react-toastify';
 
 export const useChat = () => {
     const wsRef = useRef(null);
+    const bottomRef = useRef(null);
+    const reconnectAttempts = useRef(0);
     
     const [message, setMessage] = useState('');
     const [messages, setMessages] = useState([]);
@@ -49,6 +52,17 @@ export const useChat = () => {
             ws.send(JSON.stringify({ type: 'auth', token }));
         };
 
+        ws.onclose = () => {
+            const delay = Math.min(
+            1000 * 2 ** reconnectAttempts.current,
+            30000
+            );
+
+            reconnectAttempts.current++;
+
+            setTimeout(connect, delay);
+        };
+
         ws.onmessage = (event) => {
             let msg;
             try {
@@ -69,6 +83,7 @@ export const useChat = () => {
 
             if (msg.type === 'message') {
                 if (String(msg.data.senderId) !== String(receiverIdRef.current)) return;
+                toast.info(`Tin nhắn mới: ${msg.data.content}`);
                 setMessages((prev) =>
                     prev.some((m) => m.id === msg.data.id)
                         ? prev
@@ -127,5 +142,11 @@ export const useChat = () => {
         setMessage('');
     };
 
-    return { message, setMessage, messages, sendMessage };
+    useEffect(()=>{
+        bottomRef.current?.scrollIntoView({
+            behavior: "smooth",
+        })
+    }, [messages]);
+
+    return { message, setMessage, messages, sendMessage, bottomRef };
 };

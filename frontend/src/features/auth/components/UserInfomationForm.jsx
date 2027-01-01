@@ -7,8 +7,8 @@ export const UserInfomationForm = ({
   const userId = localStorage.getItem('current_id');
 
   return (
-    <div className="h-screen bg-emerald-200">
-      <main className="grid w-1/2 gap-2 border p-20">
+    <div className="h-screen bg-emerald-200 p-2">
+      <main className="grid w-1/2 gap-2 border p-20 bg-white">
         <b>Username: {userInfomation.username}</b>
 
         {userInfomation.email ? <p>Email: {userInfomation.email}</p> : <p>Email: chưa có</p>}

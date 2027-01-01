@@ -3,7 +3,7 @@ import { useState } from 'react';
 import { data, useParams } from 'react-router-dom';
 import { useCreatePostComment } from '../hooks/useCreatePostComment';
 import { useEditPostComment } from '../hooks/useEditPostComment';
-import { toast, ToastContainer } from 'react-toastify';
+import { toast } from 'react-toastify';
 
 export const CommentItem = ({ item, hasNewItem }) => {
   const [onShow, setOnShow] = useState(null);
@@ -54,7 +54,6 @@ export const CommentItem = ({ item, hasNewItem }) => {
 
   return (
     <main className="flex flex-col gap-0.5">
-      <ToastContainer position="top-right" autoClose={3000} />
       <div className="grid grid-cols-2 border border-b-black p-2">
         <b>{item.user_name}</b>
         <p className="flex justify-end">{item.created_at}</p>

@@ -9,11 +9,11 @@ export const ChatPage = () => {
   const params = useParams();
   const receiverId = params['*'];
 
-  const { message, setMessage, messages, sendMessage } = useChat();
+  const { message, setMessage, messages, sendMessage, bottomRef } = useChat();
   const { friendList } = useFriends();
 
   return (
-    <div className="flex min-h-screen">
+    <div className="flex max-h-screen">
       <aside className="w-64 border-r p-2">
         <FriendList
           friends={friendList}
@@ -28,6 +28,7 @@ export const ChatPage = () => {
             setMessage={setMessage}
             messages={messages}
             sendMessage={sendMessage}
+            bottomRef = {bottomRef}
           />
         ) : (
           <p>Chọn một người bạn để bắt đầu chat</p>

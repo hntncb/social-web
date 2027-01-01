@@ -59,7 +59,7 @@ export const useFriends = () => {
     useEffect(() => {
         getFriendList();
     }, []);
-    console.log(inviteFriendList);
+    
     return {
         friendList,
         inviteFriendList,

@@ -4,11 +4,12 @@ export const ChatForm = ({
     message,
     setMessage,
     messages,
-    sendMessage
+    sendMessage,
+    bottomRef
 }) => {
     const userId = localStorage.getItem("current_id");
     return (
-        <div className="h-auto flex flex-col bg-gray-400 overflow-hidden">
+        <div className="h-screen flex flex-col bg-gray-400 overflow-hidden">
             <main className="flex-1 min-h-0 flex flex-col p-2 gap-3">
 
                 <div className="bg-green-950 flex-1 min-h-0 p-5 overflow-y-auto">
@@ -44,6 +45,7 @@ export const ChatForm = ({
                             <div>
                                 <p className='text-amber-50 opacity-50'>{msg.updatedAt}</p>
                             </div>
+                            <div ref={bottomRef}/>
                         </div>
                     ))}
                 </div>
@@ -67,6 +69,8 @@ export const ChatForm = ({
                     <Button onClick={sendMessage}>
                         Send
                     </Button>
+
+                    <div ref={bottomRef}/>
                 </div>
 
             </main>

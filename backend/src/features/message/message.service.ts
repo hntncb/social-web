@@ -44,7 +44,7 @@ const pushToUser = (userId: string, payload: string): number => {
 };
 
 export const sendMessage = async(senderId: string, receiverId: string, content: string, clientMessageId: string,): Promise<{ message: MessageDomain; delivered: number }> => {
-    log.info({senderId,receiverId,content,clientMessageId}, 'services');
+    log.info({senderId,receiverId,clientMessageId}, 'sendMessage');
     
     const directKey = buildDirectKey(senderId, receiverId);
 
@@ -55,6 +55,7 @@ export const sendMessage = async(senderId: string, receiverId: string, content: 
             client, senderId, conversation.id, clientMessageId, content
         );
         await updateLastMessage(client, conversation.id, saved.id);
+        log.info({}, 'updateLastMessage');
         return saved;
     });
     
@@ -65,6 +66,7 @@ export const sendMessage = async(senderId: string, receiverId: string, content: 
 
     return { message, delivered };
 };
+
 export const getConversation = async (
     senderId: string,
     receiverId: string

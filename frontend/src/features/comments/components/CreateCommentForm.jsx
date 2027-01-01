@@ -3,7 +3,7 @@ import { Form } from '@/shared/components/Form';
 import { useState } from 'react';
 import { useCreatePostComment } from '../hooks/useCreatePostComment';
 import { useParams } from 'react-router-dom';
-import { toast, ToastContainer } from 'react-toastify';
+import { toast } from 'react-toastify';
 
 export const CreateCommentForm = ({ hasNewItem }) => {
   const [] = useState();
@@ -31,7 +31,6 @@ export const CreateCommentForm = ({ hasNewItem }) => {
 
   return (
     <main>
-      <ToastContainer position="top-right" autoClose={3000} />
       <Form className="flex gap-3 bg-green-200 p-2" onSubmit={createComment}>
         <textarea
           className="field-sizing-content min-w-64 resize-none border"
