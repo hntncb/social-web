@@ -71,7 +71,9 @@ jobs:
 
       - name: Build Docker Compose
         run: |
+            APP_VERSION=${{ github.sha }} docker compose config
             APP_VERSION=${{ github.sha }} docker compose build
+            docker image inspect $(APP_VERSION=${{ github.sha }} docker compose config --images backend) \--format '{{range .Config.Env}}{{println .}}{{end}}' | grep APP_VERSION
 
       - name: Upload Docker image
         run: |
