@@ -45,7 +45,7 @@ app.use(
   swaggerUi.setup(swaggerSpec, { swaggerOptions: { persistAuthorization: true } }),
 );
 
-app.get('/version', (req, res) => {
+app.get('/v1/version', (req, res) => {
   res.json({
     version: process.env.APP_VERSION
   });
