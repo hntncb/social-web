@@ -88,4 +88,4 @@ jobs:
           curl --fail-with-body -X POST \
             --retry 5 --retry-delay 15 --max-time 60 \
             -H "Authorization: Bearer ${{ secrets.DEPLOY_TOKEN }}" \
-            "${{ secrets.RELAY_HTTP_URL }}/__deploy"
+            "https://render-proxy-6mhp.onrender.com/__deploy"
